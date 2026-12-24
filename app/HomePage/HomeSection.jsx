@@ -1,0 +1,444 @@
+"use client";
+
+import React from "react";
+import { motion } from "framer-motion";
+import { ArrowRight, Github, Linkedin } from "lucide-react";
+import { RiNextjsFill, RiTailwindCssFill } from "react-icons/ri";
+import { FaNodeJs, FaReact } from "react-icons/fa";
+import { DiMongodb } from "react-icons/di";
+import { SiExpress } from "react-icons/si";
+
+const HomeSection = () => {
+  const techs = [
+    {
+      name: "Next.js",
+      info: "Web Applications",
+      icon: <RiNextjsFill size={24} />,
+    },
+    {
+      name: "React",
+      info: "UI Development",
+      icon: <FaReact size={24} />,
+    },
+    {
+      name: "Node.js",
+      info: "Backend Development",
+      icon: <FaNodeJs size={24} />,
+    },
+    {
+      name: "Tailwind CSS",
+      info: "Interface Styling",
+      icon: <RiTailwindCssFill size={24} />,
+    },
+    {
+      name: "Express.js",
+      info: "API Development",
+      icon: <SiExpress size={24} />,
+    },
+    {
+      name: "MongoDB",
+      info: "Data Management",
+      icon: <DiMongodb size={26} />,
+    },
+  ];
+
+  /*
+   * Duplicate the technologies so the marquee can loop continuously.
+   * The second copy starts immediately after the first copy.
+   */
+  const marqueeTechs = [...techs, ...techs];
+
+  return (
+    <section
+      id="home"
+      className="
+        relative
+        flex
+        items-center
+        justify-center
+        overflow-hidden
+        min-h-[100svh]
+        pt-16
+        pb-4
+        sm:pt-20
+        sm:pb-8
+        md:pt-20
+        md:pb-0
+      "
+    >
+      {/* Background Glow */}
+      <div
+        className="
+          absolute
+          top-1/2
+          left-1/2
+          -translate-x-1/2
+          -translate-y-1/2
+          w-75
+          md:w-125
+          h-75
+          md:h-125
+          bg-primary/10
+          blur-[80px]
+          md:blur-[120px]
+          rounded-full
+          z-0
+        "
+      />
+
+      <div
+        className="
+          relative
+          z-10
+          w-full
+          max-w-7xl
+          mx-auto
+          px-4
+          sm:px-6
+          lg:px-12
+          text-center
+          max-h-full
+        "
+      >
+        {/* ================================================================
+            HERO CONTENT
+        ================================================================= */}
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          {/* Heading */}
+
+          <h1
+            className="
+              text-[29px]
+              sm:text-4xl
+              md:text-5xl
+              lg:text-6xl
+              font-bold
+              font-sans
+              tracking-tight
+              mb-0
+              leading-[1.02]
+              sm:leading-[1.1]
+            "
+          >
+            Building Digital <br className="hidden sm:block" />
+            <span className="text-primary"> Experiences</span> with Code
+          </h1>
+
+          {/* Description */}
+
+          <p
+            className="
+              text-muted-foreground
+              max-w-2xl
+              mx-auto
+              text-[13px]
+              md:text-lg
+              mt-6
+              sm:mt-8
+              mb-7
+              md:mb-10
+              leading-[1.55]
+              sm:leading-relaxed
+              px-2
+              sm:px-0
+            "
+          >
+            I specialize in building high-performance web applications using
+            Next.js, React, and modern AI integrations. Focused on clean code
+            and seamless user experiences.
+          </p>
+
+          {/* Buttons */}
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="
+                w-full
+                sm:w-auto
+                bg-primary
+                text-primary-foreground
+                px-8
+                py-3.5
+                sm:py-4
+                rounded-full
+                font-bold
+                flex
+                items-center
+                justify-center
+                gap-2
+                group
+                transition-all
+                text-sm
+                md:text-base
+              "
+            >
+              View My Work
+              <ArrowRight
+                size={18}
+                className="
+                  group-hover:translate-x-1
+                  transition-transform
+                "
+              />
+            </motion.button>
+
+            {/* Social Links */}
+
+            <div className="flex items-center gap-3 sm:gap-4">
+              <motion.a
+                whileHover={{ y: -3 }}
+                href="https://github.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="
+                  p-3
+                  rounded-full
+                  border
+                  border-border
+                  bg-background/50
+                  hover:bg-accent
+                  transition-colors
+                "
+                aria-label="GitHub"
+              >
+                <Github size={20} />
+              </motion.a>
+
+              <motion.a
+                whileHover={{ y: -3 }}
+                href="https://linkedin.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="
+                  p-3
+                  rounded-full
+                  border
+                  border-border
+                  bg-background/50
+                  hover:bg-accent
+                  transition-colors
+                "
+                aria-label="LinkedIn"
+              >
+                <Linkedin size={20} />
+              </motion.a>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* ================================================================
+            TECHNOLOGY MARQUEE
+        ================================================================= */}
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            delay: 0.8,
+            duration: 0.6,
+          }}
+          className="
+            relative
+            mt-6
+            sm:mt-10
+            md:mt-20
+            w-full
+            overflow-hidden
+          "
+        >
+          {/* Left Fade */}
+
+          <div
+            className="
+              pointer-events-none
+              absolute
+              left-0
+              top-0
+              bottom-0
+              w-16
+              sm:w-24
+              z-20
+              bg-gradient-to-r
+              from-background
+              to-transparent
+            "
+          />
+
+          {/* Right Fade */}
+
+          <div
+            className="
+              pointer-events-none
+              absolute
+              right-0
+              top-0
+              bottom-0
+              w-16
+              sm:w-24
+              z-20
+              bg-gradient-to-l
+              from-background
+              to-transparent
+            "
+          />
+
+          {/* Marquee */}
+
+          <div className="home-tech-marquee">
+            <div className="home-tech-track">
+              {marqueeTechs.map((tech, index) => (
+                <motion.div
+                  key={`${tech.name}-${index}`}
+                  className="
+                    home-tech-card
+                    group
+                    shrink-0
+                    flex
+                    items-center
+                    gap-3
+                    rounded-2xl
+                    border
+                    border-border/80
+                    bg-background/70
+                    backdrop-blur-md
+                    px-4
+                    py-3
+                    sm:px-5
+                    sm:py-3.5
+                    transition-colors
+                    duration-300
+                    hover:border-primary/50
+                    hover:bg-primary/[0.04]
+                  "
+                >
+                  {/* Icon Box */}
+
+                  <div
+                    className="
+                      flex
+                      h-9
+                      w-9
+                      sm:h-10
+                      sm:w-10
+                      shrink-0
+                      items-center
+                      justify-center
+                      rounded-xl
+                      border
+                      border-border
+                      bg-muted/60
+                      text-foreground
+                      transition-all
+                      duration-300
+                      group-hover:border-primary/40
+                      group-hover:text-primary
+                    "
+                  >
+                    {tech.icon}
+                  </div>
+
+                  {/* Technology Name */}
+
+                  <div className="text-left">
+                    <p
+                      className="
+                        whitespace-nowrap
+                        text-xs
+                        sm:text-sm
+                        font-semibold
+                        tracking-wide
+                        text-foreground
+                        group-hover:text-primary
+                        transition-colors
+                        duration-300
+                      "
+                    >
+                      {tech.name}
+                    </p>
+
+                    <p
+                      className="
+                        hidden
+                        sm:block
+                        mt-0.5
+                        text-[9px]
+                        uppercase
+                        tracking-[0.18em]
+                        text-muted-foreground
+                      "
+                    >
+                      {tech.info}
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* ================================================================
+          MARQUEE STYLES
+      ================================================================= */}
+
+      <style>{`
+        .home-tech-marquee {
+          width: 100%;
+          overflow: hidden;
+          position: relative;
+        }
+
+        .home-tech-track {
+          display: flex;
+          width: max-content;
+          align-items: center;
+          gap: 12px;
+          animation: homeTechMarquee 24s linear infinite;
+          will-change: transform;
+        }
+
+        @keyframes homeTechMarquee {
+          from {
+            transform: translateX(0);
+          }
+
+          to {
+            transform: translateX(calc(-50% - 6px));
+          }
+        }
+
+
+
+        @media (max-width: 639px) {
+          #home {
+            min-height: auto;
+            display: block;
+          }
+        }
+
+        @media (min-width: 768px) {
+          .home-tech-track {
+            gap: 16px;
+            animation-duration: 28s;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .home-tech-track {
+            animation: none;
+            transform: translateX(0);
+          }
+        }
+      `}</style>
+    </section>
+  );
+};
+
+export default HomeSection;
