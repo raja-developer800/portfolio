@@ -13,21 +13,21 @@ const Footer = () => {
           <div className="flex flex-col items-center lg:items-start gap-2 flex-1 order-3 lg:order-1">
             <div className="flex items-center gap-2">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-foreground opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-foreground"></span>
               </span>
-              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
+              <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest">
                 Available for freelance
               </span>
             </div>
-            <p className="text-[10px] font-mono font-medium text-muted-foreground/60 uppercase tracking-[0.1em]">
+            <p className="text-xs font-mono font-medium text-muted-foreground/60 uppercase tracking-[0.1em]">
               © {new Date().getFullYear()} — Handcrafted by me
             </p>
           </div>
 
           {/* Center: Services Paragraph (New Content) */}
           <div className="flex-1 max-w-md text-center order-1 lg:order-2">
-            <p className="text-xs md:text-[13px] text-muted-foreground leading-relaxed font-light">
+            <p className="text-xs md:text-sm text-muted-foreground leading-relaxed font-normal">
               Expert in crafting{" "}
               <span className="text-foreground font-medium italic">
                 SaaS Platforms

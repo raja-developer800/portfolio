@@ -95,7 +95,7 @@ const SKILLS = [
     details: "ORM, Migrations, MySQL/PostgreSQL",
     span: "md:col-span-1",
     border: "border-stone-200 dark:border-stone-800",
-    iconColor: "text-blue-500 dark:text-blue-400",
+    iconColor: "text-foreground dark:text-neutral-300",
   },
   {
     name: "cPanel",
@@ -105,7 +105,7 @@ const SKILLS = [
     details: "Shared Hosting, FTP, DNS Management",
     span: "md:col-span-1",
     border: "border-zinc-200 dark:border-zinc-800",
-    iconColor: "text-orange-600 dark:text-orange-500",
+    iconColor: "text-foreground",
   },
   {
     name: "Render",
@@ -156,7 +156,7 @@ const Skills = () => {
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
-              className="flex items-center gap-3 text-primary font-mono text-[10px] tracking-[0.3em] uppercase mb-4"
+              className="flex items-center gap-3 text-primary font-mono text-xs tracking-[0.3em] uppercase mb-4"
             >
               <span className="w-8 h-0.5 bg-primary/30" />
               Technical Stack
@@ -205,7 +205,7 @@ const Skills = () => {
                   <div className="p-3 bg-zinc-800 text-white rounded-2xl border border-zinc-700/30 group-hover:scale-110 transition-transform duration-500">
                     {skill.icon}
                   </div>
-                  <span className="text-[10px] font-mono text-white uppercase tracking-widest bg-zinc-800 px-3 py-1 rounded-full">
+                  <span className="text-xs font-mono text-white uppercase tracking-widest bg-zinc-800 px-3 py-1 rounded-full">
                     {skill.category}
                   </span>
                 </div>

@@ -167,7 +167,7 @@ const AboutSection = () => {
                       <span className="text-foreground">
                         MERN & Next.js Expert :{" "}
                       </span>
-                      <span className="text-[12px] font-light text-muted-foreground">
+                      <span className="text-sm font-normal text-muted-foreground">
                         {" "}
                         Full-stack Expert: Building robust MERN & Next.js apps
                         from scratch.
@@ -178,7 +178,7 @@ const AboutSection = () => {
                     <span className="mt-1.5 w-1.5 h-1.5 rounded-full flex items-center bg-primary shrink-0" />
                     <span>
                       <span className="text-foreground">Solo Developer : </span>
-                      <span className="text-[12px] font-light text-muted-foreground">
+                      <span className="text-sm font-normal text-muted-foreground">
                         Independent solo developer handling frontend UI, backend
                         architecture, and database design.
                       </span>
@@ -190,7 +190,7 @@ const AboutSection = () => {
                       <span className="text-foreground">
                         End-to-End Execution :{" "}
                       </span>
-                      <span className="text-[12px] font-light text-muted-foreground">
+                      <span className="text-sm font-normal text-muted-foreground">
                         End-to-end execution of the entire project lifecycle,
                         from initial logic to final deployment.
                       </span>
@@ -202,7 +202,7 @@ const AboutSection = () => {
                       <span className="text-foreground">
                         Performance Focus :{" "}
                       </span>
-                      <span className="text-[12px] font-light text-muted-foreground">
+                      <span className="text-sm font-normal text-muted-foreground">
                         Prioritizing clean code, high performance, and
                         scalability for real-world usability.
                       </span>
@@ -212,7 +212,7 @@ const AboutSection = () => {
                     <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                     <span>
                       <span className="text-foreground ">Optimized UX : </span>
-                      <span className="text-[12px] font-light text-muted-foreground">
+                      <span className="text-sm font-normal text-muted-foreground">
                         {" "}
                         Optimized delivery focusing on the perfect balance
                         between functionality and user experience.
@@ -242,7 +242,7 @@ const AboutSection = () => {
                           />
                         )}
                       </span>
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 mt-1">
+                      <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground/80 mt-1">
                         {stat.label}
                       </span>
                     </motion.div>
@@ -270,7 +270,7 @@ const AboutSection = () => {
                     <div className="p-2.5 bg-primary/10 rounded-xl text-primary border border-primary/20">
                       <GraduationCap size={24} />
                     </div>
-                    <span className="text-[12px]  font-bold px-3 py-1 bg-blue-500/10 text-blue-500 rounded-full border border-blue-500/20 tracking-tighter font-mono">
+                    <span className="text-sm  font-bold px-3 py-1 bg-muted text-foreground rounded-full border border-border tracking-tighter font-mono">
                       Academic Profile
                     </span>
                   </div>
@@ -284,10 +284,10 @@ const AboutSection = () => {
                       <span className=" text-sm pb-2 font-bold  text-primary tracking-widest">
                         Course
                       </span>
-                      <p className="text-[14px] font-light text-muted-foreground">
+                      <p className="text-sm font-normal text-muted-foreground">
                         Diploma in ECE
                       </p>
-                      <p className="text-[11px] font-light text-muted-foreground">
+                      <p className="text-xs font-normal text-muted-foreground">
                         2015 — 2017
                       </p>
                     </div>
@@ -297,7 +297,7 @@ const AboutSection = () => {
                         <span className="text-sm pb-2 font-bold  text-primary tracking-widest">
                           Institution
                         </span>
-                        <p className="text-[12px] leading-6 font-light text-muted-foreground">
+                        <p className="text-sm leading-6 font-normal text-muted-foreground">
                           Sankar Institute of Polytechnic
                         </p>
                       </div>
@@ -307,11 +307,11 @@ const AboutSection = () => {
                           Location
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <p className="text-[12px] leading-6 font-light text-muted-foreground">
+                          <p className="text-sm leading-6 font-normal text-muted-foreground">
                             Tirunelveli
                           </p>
                         </div>
-                        <p className="text-[12px] leading-6 font-light text-muted-foreground">
+                        <p className="text-sm leading-6 font-normal text-muted-foreground">
                           627358
                         </p>
                       </div>
@@ -340,7 +340,7 @@ const AboutSection = () => {
                     <div className="p-2.5 bg-primary/10 rounded-xl text-primary border border-primary/20">
                       <Cpu size={24} />
                     </div>
-                    <span className="text-[12px]  font-bold px-3 py-1 bg-blue-500/10 text-blue-500 rounded-full border border-blue-500/20 tracking-tighter font-mono">
+                    <span className="text-sm  font-bold px-3 py-1 bg-muted text-foreground rounded-full border border-border tracking-tighter font-mono">
                       Professional Certification
                     </span>
                   </div>
@@ -356,10 +356,10 @@ const AboutSection = () => {
                       <span className="text-sm pb-2 font-bold  text-primary tracking-widest">
                         Program
                       </span>
-                      <p className="text-[12px] leading-6 text-primary ">
+                      <p className="text-sm leading-6 text-primary ">
                         NxtWave Intensive 3.0
                       </p>
-                      <p className="text-[12px] leading-6 font-light text-muted-foreground">
+                      <p className="text-sm leading-6 font-normal text-muted-foreground">
                         Full Stack Specialization | 2024 — 2025
                       </p>
                     </div>
@@ -368,20 +368,20 @@ const AboutSection = () => {
                     <div className="grid grid-cols-2 gap-3">
                       {/* Focus Block */}
                       {/* <div className="flex flex-col gap-1 p-4 rounded-2xl bg-zinc-100/50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700/50">
-                        <span className="text-[10px] uppercase font-bold text-zinc-500 tracking-widest">
+                        <span className="text-xs uppercase font-bold text-zinc-500 tracking-widest">
                           Focus
                         </span>
-                        <p className="text-[12px] leading-tight font-medium text-foreground/90">
+                        <p className="text-sm leading-tight font-medium text-foreground/90">
                           Scalable MERN Apps
                         </p>
                       </div> */}
 
                       {/* Outcome Block */}
                       {/* <div className="flex flex-col gap-1 p-4 rounded-2xl bg-zinc-100/50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700/50">
-                        <span className="text-[10px] uppercase font-bold text-zinc-500 tracking-widest">
+                        <span className="text-xs uppercase font-bold text-zinc-500 tracking-widest">
                           Experience
                         </span>
-                        <p className="text-[12px] font-medium text-foreground/90 italic">
+                        <p className="text-sm font-medium text-foreground/90 italic">
                           Real-world Projects
                         </p>
                         <div className="flex gap-1 mt-1">

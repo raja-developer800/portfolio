@@ -1,7 +1,12 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import dynamic from "next/dynamic";
+
+const ThreeHero = dynamic(() => import("@/components/ThreeHero"), {
+  ssr: false,
+});
 import { ArrowRight, Github, Linkedin } from "lucide-react";
 import { RiNextjsFill, RiTailwindCssFill } from "react-icons/ri";
 import { FaNodeJs, FaReact } from "react-icons/fa";
@@ -9,6 +14,13 @@ import { DiMongodb } from "react-icons/di";
 import { SiExpress } from "react-icons/si";
 
 const HomeSection = () => {
+  const { scrollY } = useScroll();
+  const heroY = useSpring(useTransform(scrollY, [0, 600], [0, 90]), {
+    stiffness: 60,
+    damping: 20,
+  });
+  const heroOpacity = useTransform(scrollY, [0, 520], [1, 0.25]);
+
   const techs = [
     {
       name: "Next.js",
@@ -86,7 +98,11 @@ const HomeSection = () => {
         "
       />
 
-      <div
+      {/* Three.js particle sphere + rings (neutral theme) */}
+      <ThreeHero />
+
+      <motion.div
+        style={{ y: heroY, opacity: heroOpacity }}
         className="
           relative
           z-10
@@ -113,10 +129,10 @@ const HomeSection = () => {
 
           <h1
             className="
-              text-[29px]
+              text-4xl
               sm:text-4xl
               md:text-5xl
-              lg:text-6xl
+              lg:text-7xl
               font-bold
               font-sans
               tracking-tight
@@ -136,7 +152,7 @@ const HomeSection = () => {
               text-muted-foreground
               max-w-2xl
               mx-auto
-              text-[13px]
+              text-sm
               md:text-lg
               mt-6
               sm:mt-8
@@ -368,7 +384,7 @@ const HomeSection = () => {
                         hidden
                         sm:block
                         mt-0.5
-                        text-[9px]
+                        text-xs
                         uppercase
                         tracking-[0.18em]
                         text-muted-foreground
@@ -382,7 +398,7 @@ const HomeSection = () => {
             </div>
           </div>
         </motion.div>
-      </div>
+      </motion.div>
 
       {/* ================================================================
           MARQUEE STYLES

@@ -108,7 +108,7 @@ const ProjectsSection = () => {
         {/* Header */}
         <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <motion.div className="mb-4 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.3em] text-primary">
+            <motion.div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-primary">
               <span className="h-0.5 w-8 bg-primary/30" />
               Selected Portfolio
             </motion.div>
@@ -220,11 +220,11 @@ const ProjectsSection = () => {
                 >
                   <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/25 to-transparent" />
 
-                  <div className="flex h-full w-full items-center justify-center bg-zinc-300 text-[9px] font-mono uppercase tracking-widest text-zinc-400 dark:bg-zinc-900">
+                  <div className="flex h-full w-full items-center justify-center bg-zinc-300 text-xs font-mono uppercase tracking-widest text-zinc-400 dark:bg-zinc-900">
                     Project Preview
                   </div>
 
-                  <div className="absolute left-2.5 top-2.5 z-20 rounded-lg bg-white/90 px-2 py-1 text-[7px] font-black uppercase tracking-widest text-foreground backdrop-blur-sm dark:bg-black/80">
+                  <div className="absolute left-2.5 top-2.5 z-20 rounded-lg bg-white/90 px-2 py-1 text-xs font-black uppercase tracking-widest text-foreground backdrop-blur-sm dark:bg-black/80">
                     {project.category}
                   </div>
                 </div>
@@ -245,7 +245,7 @@ const ProjectsSection = () => {
                     </a>
                   </div>
 
-                  <p className="mb-3 line-clamp-2 text-[10px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                  <p className="mb-3 line-clamp-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                     {project.description}
                   </p>
 
@@ -279,18 +279,18 @@ const ProjectsSection = () => {
                           overflow-hidden
                           rounded-full
                           border
-                          border-blue-200
-                          bg-blue-50/70
+                          border-border
+                          bg-muted/60
                           px-2.5
                           shadow-sm
                           transition-all
                           duration-300
-                          hover:border-blue-300
-                          hover:bg-blue-50
-                          dark:border-blue-400/15
-                          dark:bg-blue-500/[0.06]
-                          dark:hover:border-blue-400/25
-                          dark:hover:bg-blue-500/[0.10]
+                          hover:border-foreground/30
+                          hover:bg-muted
+                          dark:border-border
+                          dark:bg-muted/40
+                          dark:hover:border-foreground/30
+                          dark:hover:bg-muted0/[0.10]
                         "
                       >
                         <motion.div
@@ -312,9 +312,9 @@ const ProjectsSection = () => {
                             skew-x-[-25deg]
                             bg-gradient-to-r
                             from-transparent
-                            via-blue-500/10
+                            via-foreground/10
                             to-transparent
-                            dark:via-blue-300/[0.08]
+                            dark:via-foreground/[0.08]
                           "
                         />
 
@@ -322,14 +322,14 @@ const ProjectsSection = () => {
                           className="
                             relative
                             z-10
-                            text-[7px]
+                            text-xs
                             font-semibold
                             tracking-[0.06em]
-                            text-blue-700
+                            text-foreground
                             transition-colors
-                            dark:text-blue-300
-                            group-hover/tag:text-blue-800
-                            dark:group-hover/tag:text-blue-200
+                            dark:text-neutral-300
+                            group-hover/tag:text-foreground
+                            dark:group-hover/tag:text-white
                           "
                         >
                           {tag.toUpperCase()}
@@ -340,7 +340,7 @@ const ProjectsSection = () => {
 
                   {/* Footer */}
                   <div className="flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800">
-                    <span className="text-[8px] font-black uppercase tracking-tighter text-zinc-400">
+                    <span className="text-xs font-black uppercase tracking-tighter text-zinc-400">
                       {project.stats}
                     </span>
 
@@ -350,8 +350,8 @@ const ProjectsSection = () => {
                         cursor-pointer
                         text-zinc-400
                         transition-colors
-                        hover:text-blue-600
-                        dark:hover:text-blue-300
+                        hover:text-foreground
+                        dark:hover:text-white
                       "
                     />
                   </div>

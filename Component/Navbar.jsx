@@ -90,7 +90,7 @@ const Navbar = () => {
                       spy={true}
                       // activeClass="text-primary font-bold"
                       onSetActive={() => setActiveNav(link.target)}
-                      className="cursor-pointer text-[12px] tracking-widest hover:text-primary transition-all duration-300 font-sans uppercase block py-2"
+                      className="cursor-pointer text-sm tracking-widest hover:text-primary transition-all duration-300 font-sans uppercase block py-2"
                     >
                       {link.name}
                       <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
