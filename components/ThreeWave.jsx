@@ -4,12 +4,13 @@ import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 /**
- * Second, distinct Three.js scene (About section background):
- * a slowly rotating wireframe torus knot with floating geometric
- * shapes and an undulating particle wave along the bottom.
- * Neutral shadcn palette, theme-aware, mobile-safe (fewer particles,
- * capped pixel ratio), pauses off-screen, single static frame for
- * reduced-motion users, full cleanup on unmount.
+ * Dedicated particle-wave strip (About section divider).
+ *
+ * Lives inside its own clearly-visible band below the About cards —
+ * NOT behind text — so the wave reads properly. Neutral shadcn
+ * palette, theme-aware, mobile-safe (fewer particles, capped pixel
+ * ratio), pauses off-screen, single static frame for reduced-motion
+ * users, full cleanup on unmount.
  */
 export default function ThreeWave({ className = "" }) {
   const mountRef = useRef(null);
@@ -24,108 +25,63 @@ export default function ThreeWave({ className = "" }) {
     const isMobile = window.innerWidth < 768;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
-    camera.position.set(0, 1.6, 11);
-    camera.lookAt(0, 0, 0);
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+    camera.position.set(0, 3.1, 8.2);
+    camera.lookAt(0, -0.4, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
     mount.appendChild(renderer.domElement);
 
-    const group = new THREE.Group();
-    scene.add(group);
-
-    // --- Torus knot (main shape, upper right) ---
-    const knotGeometry = new THREE.TorusKnotGeometry(1.35, 0.42, 140, 18);
-    const knotMaterial = new THREE.MeshBasicMaterial({
-      wireframe: true,
-      transparent: true,
-      opacity: 0.45,
-    });
-    const knot = new THREE.Mesh(knotGeometry, knotMaterial);
-    knot.position.set(5.3, 3.3, -1.5);
-    group.add(knot);
-
-    const knotCoreGeometry = new THREE.TorusKnotGeometry(1.35, 0.42, 90, 12);
-    const knotCoreMaterial = new THREE.MeshBasicMaterial({
-      transparent: true,
-      opacity: 0.07,
-    });
-    const knotCore = new THREE.Mesh(knotCoreGeometry, knotCoreMaterial);
-    knotCore.position.copy(knot.position);
-    group.add(knotCore);
-
-    // --- Floating geometric shapes ---
-    const shapeMaterial = new THREE.MeshBasicMaterial({
-      wireframe: true,
-      transparent: true,
-      opacity: 0.4,
-    });
-    const shapeGeometries = [
-      new THREE.IcosahedronGeometry(0.42, 0),
-      new THREE.OctahedronGeometry(0.5, 0),
-      new THREE.TetrahedronGeometry(0.55, 0),
-      new THREE.IcosahedronGeometry(0.3, 0),
-      new THREE.OctahedronGeometry(0.34, 0),
-      new THREE.TetrahedronGeometry(0.38, 0),
-    ];
-    const shapeSeeds = [
-      { x: -4.6, y: 2.2, z: -2, speed: 0.5, phase: 0 },
-      { x: -3.4, y: -0.6, z: -1, speed: 0.7, phase: 1.4 },
-      { x: 5.2, y: -0.9, z: -2.4, speed: 0.6, phase: 2.6 },
-      { x: 1.8, y: 3.1, z: -3, speed: 0.8, phase: 4.1 },
-      { x: -5.4, y: 0.7, z: -3.2, speed: 0.45, phase: 5.3 },
-      { x: 4.9, y: 3.4, z: -3.4, speed: 0.65, phase: 0.8 },
-    ];
-    const shapes = shapeGeometries.map((geometry, i) => {
-      const mesh = new THREE.Mesh(geometry, shapeMaterial);
-      mesh.position.set(shapeSeeds[i].x, shapeSeeds[i].y, shapeSeeds[i].z);
-      group.add(mesh);
-      return { mesh, ...shapeSeeds[i] };
-    });
-
-    // --- Particle wave plane (bottom) ---
-    const cols = isMobile ? 56 : 96;
-    const rows = isMobile ? 18 : 26;
-    const waveCount = cols * rows;
-    const wavePositions = new Float32Array(waveCount * 3);
-    const waveBase = new Float32Array(waveCount * 2);
+    // --- Particle wave plane filling the strip ---
+    const cols = isMobile ? 84 : 150;
+    const rows = isMobile ? 22 : 34;
+    const count = cols * rows;
+    const positions = new Float32Array(count * 3);
+    const base = new Float32Array(count * 2);
     let idx = 0;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const x = (c / (cols - 1) - 0.5) * 17;
-        const z = (r / (rows - 1) - 0.5) * 5.5;
-        waveBase[idx * 2] = x;
-        waveBase[idx * 2 + 1] = z;
-        wavePositions[idx * 3] = x;
-        wavePositions[idx * 3 + 1] = -3.1;
-        wavePositions[idx * 3 + 2] = z;
+        const x = (c / (cols - 1) - 0.5) * 23;
+        const z = (r / (rows - 1) - 0.5) * 5.2;
+        base[idx * 2] = x;
+        base[idx * 2 + 1] = z;
+        positions[idx * 3] = x;
+        positions[idx * 3 + 1] = 0;
+        positions[idx * 3 + 2] = z;
         idx++;
       }
     }
     const waveGeometry = new THREE.BufferGeometry();
     waveGeometry.setAttribute(
       "position",
-      new THREE.BufferAttribute(wavePositions, 3),
+      new THREE.BufferAttribute(positions, 3),
     );
     const waveMaterial = new THREE.PointsMaterial({
-      size: 0.05,
+      size: isMobile ? 0.055 : 0.045,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.85,
       depthWrite: false,
     });
     const wave = new THREE.Points(waveGeometry, waveMaterial);
-    group.add(wave);
+    scene.add(wave);
 
-    // --- Neutral theme colours ---
+    // A second, fainter layer offset in phase for depth.
+    const echoMaterial = new THREE.PointsMaterial({
+      size: isMobile ? 0.04 : 0.032,
+      transparent: true,
+      opacity: 0.35,
+      depthWrite: false,
+    });
+    const echo = new THREE.Points(waveGeometry, echoMaterial);
+    echo.position.y = -0.55;
+    scene.add(echo);
+
     const applyTheme = () => {
       const dark = document.documentElement.classList.contains("dark");
-      const main = dark ? 0xf5f5f5 : 0x171717;
-      const soft = dark ? 0xa3a3a3 : 0x737373;
-      knotMaterial.color.setHex(soft);
-      knotCoreMaterial.color.setHex(main);
-      shapeMaterial.color.setHex(soft);
-      waveMaterial.color.setHex(main);
+      waveMaterial.color.setHex(dark ? 0xf5f5f5 : 0x262626);
+      echoMaterial.color.setHex(dark ? 0xa3a3a3 : 0x737373);
+      waveMaterial.opacity = dark ? 0.85 : 0.7;
     };
     applyTheme();
     const themeObserver = new MutationObserver(applyTheme);
@@ -140,7 +96,6 @@ export default function ThreeWave({ className = "" }) {
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      group.scale.setScalar(w < 640 ? 0.72 : w < 1024 ? 0.88 : 1);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -150,23 +105,15 @@ export default function ThreeWave({ className = "" }) {
     const clock = new THREE.Clock();
     const render = () => {
       const t = clock.getElapsedTime();
-      knot.rotation.x = t * 0.22;
-      knot.rotation.y = t * 0.3;
-      knotCore.rotation.copy(knot.rotation);
-      knot.position.y = 3.3 + Math.sin(t * 0.8) * 0.18;
-      knotCore.position.y = knot.position.y;
-      shapes.forEach((s) => {
-        s.mesh.rotation.x = t * s.speed;
-        s.mesh.rotation.y = t * s.speed * 0.8;
-        s.mesh.position.y = s.y + Math.sin(t * 0.9 + s.phase) * 0.28;
-      });
       const pos = waveGeometry.attributes.position;
-      for (let i = 0; i < waveCount; i++) {
-        const x = waveBase[i * 2];
-        const z = waveBase[i * 2 + 1];
+      for (let i = 0; i < count; i++) {
+        const x = base[i * 2];
+        const z = base[i * 2 + 1];
         pos.setY(
           i,
-          -3.1 + Math.sin(x * 0.55 + t * 1.4) * 0.32 + Math.cos(z * 0.9 + t) * 0.18,
+          Math.sin(x * 0.55 + t * 1.5) * 0.42 +
+            Math.cos(z * 0.95 + t * 1.1) * 0.24 +
+            Math.sin((x + z) * 0.35 + t * 0.7) * 0.16,
         );
       }
       pos.needsUpdate = true;
@@ -198,14 +145,9 @@ export default function ThreeWave({ className = "" }) {
       window.removeEventListener("resize", resize);
       themeObserver.disconnect();
       visibilityObserver.disconnect();
-      knotGeometry.dispose();
-      knotMaterial.dispose();
-      knotCoreGeometry.dispose();
-      knotCoreMaterial.dispose();
-      shapeGeometries.forEach((g) => g.dispose());
-      shapeMaterial.dispose();
       waveGeometry.dispose();
       waveMaterial.dispose();
+      echoMaterial.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) {
         mount.removeChild(renderer.domElement);
@@ -217,7 +159,7 @@ export default function ThreeWave({ className = "" }) {
     <div
       ref={mountRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 z-0 opacity-50 dark:opacity-70 ${className}`}
+      className={`pointer-events-none absolute inset-0 ${className}`}
     />
   );
 }

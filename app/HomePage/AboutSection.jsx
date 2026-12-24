@@ -74,7 +74,7 @@ const SpotlightCard = ({ children, className = "" }) => {
     <div
       onMouseMove={handleMouseMove}
       className={`group relative rounded-[2rem] border border-black/5 dark:border-white/10 
-      bg-white/70 dark:bg-neutral-900/50 backdrop-blur-md p-8 overflow-hidden 
+      bg-white/90 dark:bg-neutral-950/75 backdrop-blur-md p-8 overflow-hidden 
       shadow-sm hover:shadow-xl hover:shadow-primary/5 transition-all duration-500 ${className}`}
     >
       <motion.div
@@ -112,13 +112,14 @@ const AboutSection = () => {
   return (
     <section
       id="about"
-      className="pt-16 pb-20 relative overflow-hidden bg-background"
+      className="pt-16 pb-20 relative overflow-hidden"
     >
-      {/* Three.js torus knot + floating shapes + particle wave */}
-      <ThreeWave />
-      {/* Background Decorative Glows - Adjusted for Light Mode */}
-      <div className="absolute top-0 right-0 w-100 h-100 bg-primary/5 blur-[100px] rounded-full -z-10 opacity-60 dark:opacity-100" />
-      <div className="absolute bottom-0 left-0 w-100 h-100 bg-primary/10 blur-[130px] rounded-full -z-10 opacity-40 dark:opacity-100" />
+      {/* No background animation behind the cards: the site-wide snake
+          roams behind the whole page (SnakeField) and the particle wave
+          gets its own visible strip below the grid. Only soft glows in
+          the empty corners here. */}
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 bg-primary/5 blur-[110px] rounded-full opacity-60 dark:opacity-100" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 bg-primary/10 blur-[130px] rounded-full opacity-40 dark:opacity-100" />
 
       <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
         {/* Section Heading */}
@@ -422,6 +423,28 @@ const AboutSection = () => {
             </motion.div> */}
           </div>
         </div>
+
+        {/* Dedicated particle-wave strip: clearly visible in its own
+            band, never hidden behind the cards above. */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          className="relative mt-6 h-40 md:h-48 overflow-hidden rounded-[2rem] border border-black/5 dark:border-white/10 bg-white/60 dark:bg-neutral-950/60 backdrop-blur-md"
+        >
+          <ThreeWave />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-background/70 via-transparent to-background/70"
+          />
+          <span className="absolute left-5 top-4 inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground backdrop-blur-md">
+            <span className="ping-dot h-1.5 w-1.5 rounded-full bg-foreground" />
+            Particle Wave · Three.js
+          </span>
+          <span className="absolute bottom-4 right-5 hidden sm:block font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground/80">
+            Design → Code → Deploy
+          </span>
+        </motion.div>
       </div>
     </section>
   );

@@ -103,7 +103,7 @@ const ProjectsSection = () => {
   }, []);
 
   return (
-    <section id="projects" className="overflow-hidden bg-background pt-16">
+    <section id="projects" className="relative overflow-hidden pt-16">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
         {/* Header */}
         <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
