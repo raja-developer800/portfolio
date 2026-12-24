@@ -21,6 +21,7 @@ import { IoLogoVercel } from "react-icons/io5";
 import { FaNodeJs, FaReact } from "react-icons/fa";
 import { DiMongodb } from "react-icons/di";
 import { SiCpanel, SiExpress, SiRender, SiSequelize } from "react-icons/si";
+import BeamConnect from "@/components/BeamConnect";
 
 // 1. Categories for Tabs
 const CATEGORIES = ["All", "Frontend", "Backend", "Database", "Deployment"];
@@ -168,15 +169,15 @@ const Skills = () => {
           </div>
 
           {/* Tabs Navigation */}
-          <div className="flex flex-wrap gap-2 bg-zinc-900 p-1.5 rounded-2xl border border-zinc-800/50 backdrop-blur-md">
+          <div className="flex flex-wrap gap-2 bg-muted/70 dark:bg-zinc-900 p-1.5 rounded-2xl border border-border dark:border-zinc-800/50 backdrop-blur-md">
             {CATEGORIES.map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 className={`px-5 py-2 rounded-xl tracking-wider text-xs font-semibold transition-all duration-300 ${
                   activeTab === tab
-                    ? "bg-white   text-neutral-950 shadow-lg shadow-primary/20"
-                    : "text-white dark:text-zinc-400 hover:text-primary dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                    ? "bg-foreground text-background shadow-lg"
+                    : "text-muted-foreground hover:text-foreground hover:bg-background dark:hover:bg-zinc-800"
                 }`}
               >
                 {tab}
@@ -184,6 +185,9 @@ const Skills = () => {
             ))}
           </div>
         </div>
+
+        {/* Beam-connect: how the stack connects */}
+        <BeamConnect className="mb-10 rounded-[2rem] border border-border bg-muted/30 px-2 py-4 dark:bg-muted/20" />
 
         {/* Dynamic Grid Layout */}
         <motion.div layout className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -214,7 +218,7 @@ const Skills = () => {
                   <h3 className="text-2xl font-bold text-zinc-800 dark:text-zinc-100 mb-2">
                     {skill.name}
                   </h3>
-                  <p className="text-zinc-400 text-sm leading-relaxed max-w-62.5">
+                  <p className="text-zinc-600 dark:text-zinc-400 text-sm leading-relaxed max-w-62.5">
                     {skill.details}
                   </p>
                 </div>

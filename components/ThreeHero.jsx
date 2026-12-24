@@ -88,6 +88,31 @@ export default function ThreeHero({ className = "" }) {
       group.add(ring);
     });
 
+    // --- Orbiting beam nodes (connected to core) ---
+    const nodeMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.95 });
+    const beamMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.3 });
+    const orbiters = [];
+    for (let i = 0; i < 7; i++) {
+      const node = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), nodeMaterial);
+      const beamGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+      const beam = new THREE.Line(beamGeo, beamMaterial);
+      group.add(node); group.add(beam);
+      orbiters.push({ node, beam, radius: 3.7 + (i % 3) * 0.45, speed: 0.25 + i * 0.05, phase: (i / 7) * Math.PI * 2, tilt: 0.5 + (i % 3) * 0.35 });
+    }
+    // --- Starfield backdrop ---
+    const starCount = isMobile ? 260 : 520;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i*3] = (Math.random()-0.5)*26;
+      starPos[i*3+1] = (Math.random()-0.5)*15;
+      starPos[i*3+2] = -4 - Math.random()*6;
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    const starMaterial = new THREE.PointsMaterial({ size: 0.045, transparent: true, opacity: 0.5, depthWrite: false });
+    const stars = new THREE.Points(starGeo, starMaterial);
+    scene.add(stars);
+
     // --- Neutral theme colours (shadcn neutral base) ---
     const applyTheme = () => {
       const dark = document.documentElement.classList.contains("dark");
@@ -96,6 +121,9 @@ export default function ThreeHero({ className = "" }) {
       pointsMaterial.color.setHex(main);
       coreMaterial.color.setHex(soft);
       ringMaterial.color.setHex(soft);
+      nodeMaterial.color.setHex(main);
+      beamMaterial.color.setHex(soft);
+      starMaterial.color.setHex(soft);
     };
     applyTheme();
     const themeObserver = new MutationObserver(applyTheme);
@@ -105,17 +133,21 @@ export default function ThreeHero({ className = "" }) {
     });
 
     // --- Sizing ---
+    let baseY = 0;
+    let baseScale = 1;
     const resize = () => {
       const w = mount.clientWidth || 1;
       const h = mount.clientHeight || 1;
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      // Keep the sphere behind/right of the heading on wide screens.
-      group.position.x = w > 1024 ? 2.6 : 0;
-      group.position.y = w > 1024 ? 0 : 1.4;
-      const scale = w < 640 ? 0.72 : 1;
-      group.scale.setScalar(scale);
+      // Globe sits right of the (left-aligned) headline on desktop,
+      // upper-right on tablet, top-centre small on mobile — text stays clear.
+      if (w > 1024) { group.position.x = 3.35; baseY = 0.15; baseScale = 0.92; }
+      else if (w >= 640) { group.position.x = 2.5; baseY = 1.15; baseScale = 0.68; }
+      else { group.position.x = 0; baseY = 2.55; baseScale = 0.55; }
+      group.position.y = baseY;
+      group.scale.setScalar(baseScale);
     };
     resize();
     window.addEventListener("resize", resize);
@@ -135,19 +167,27 @@ export default function ThreeHero({ className = "" }) {
     const clock = new THREE.Clock();
     const render = () => {
       const t = clock.getElapsedTime();
-      points.rotation.y = t * 0.06;
-      core.rotation.y = -t * 0.12;
+      points.rotation.y = t * 0.11;
+      core.rotation.y = -t * 0.18;
       core.rotation.x = t * 0.05;
       rings.forEach((ring, i) => {
         ring.rotation.z += 0.0012 * (i + 1);
       });
+      orbiters.forEach((o) => {
+        const a = t * o.speed + o.phase;
+        o.node.position.set(Math.cos(a) * o.radius, Math.sin(a) * o.radius * Math.sin(o.tilt), Math.sin(a) * o.radius * Math.cos(o.tilt));
+        const pos = o.beam.geometry.attributes.position;
+        pos.setXYZ(1, o.node.position.x, o.node.position.y, o.node.position.z);
+        pos.needsUpdate = true;
+      });
+      beamMaterial.opacity = 0.22 + Math.sin(t * 2.2) * 0.12;
+      group.scale.setScalar(baseScale * (1 + Math.sin(t * 0.9) * 0.022));
+      stars.rotation.y = t * 0.008;
       group.rotation.y += (targetX - group.rotation.y) * 0.04;
       group.rotation.x += (targetY - group.rotation.x) * 0.04;
       // Gentle scroll parallax: drift up slightly as the page scrolls.
       group.position.y +=
-        ((window.innerWidth > 1024 ? 0 : 1.4) +
-          window.scrollY * 0.0016 -
-          group.position.y) *
+        (baseY + window.scrollY * 0.0016 - group.position.y) *
         0.06;
       renderer.render(scene, camera);
       if (visible && !reducedMotion) raf = requestAnimationFrame(render);
@@ -184,6 +224,9 @@ export default function ThreeHero({ className = "" }) {
       coreMaterial.dispose();
       ringMaterial.dispose();
       rings.forEach((ring) => ring.geometry.dispose());
+      orbiters.forEach((o) => { o.node.geometry.dispose(); o.beam.geometry.dispose(); });
+      nodeMaterial.dispose(); beamMaterial.dispose();
+      starGeo.dispose(); starMaterial.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === mount) {
         mount.removeChild(renderer.domElement);
@@ -195,7 +238,7 @@ export default function ThreeHero({ className = "" }) {
     <div
       ref={mountRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 z-0 opacity-70 dark:opacity-90 ${className}`}
+      className={`pointer-events-none absolute inset-0 z-0 opacity-55 dark:opacity-80 ${className}`}
     />
   );
 }

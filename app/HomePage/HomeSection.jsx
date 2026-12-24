@@ -12,6 +12,8 @@ import { RiNextjsFill, RiTailwindCssFill } from "react-icons/ri";
 import { FaNodeJs, FaReact } from "react-icons/fa";
 import { DiMongodb } from "react-icons/di";
 import { SiExpress } from "react-icons/si";
+import TypingText from "@/components/TypingText";
+import Spotlight from "@/components/Spotlight";
 
 const HomeSection = () => {
   const { scrollY } = useScroll();
@@ -101,6 +103,21 @@ const HomeSection = () => {
       {/* Three.js particle sphere + rings (neutral theme) */}
       <ThreeHero />
 
+      {/* Mouse lighting + readability vignette (text side stays clear) */}
+      <Spotlight />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-background/70 via-transparent to-background lg:bg-gradient-to-r lg:from-background/85 lg:via-background/25 lg:to-transparent" />
+
+      {/* Floating badges around the globe (desktop) */}
+      <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[22%] z-[2] hidden lg:block">
+        <div className="animate-float rounded-2xl border border-border bg-background/70 px-4 py-2.5 font-mono text-xs tracking-widest backdrop-blur-md">NEXT.JS 16</div>
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute right-[22%] bottom-[30%] z-[2] hidden lg:block">
+        <div className="animate-float-slow rounded-2xl border border-border bg-background/70 px-4 py-2.5 font-mono text-xs tracking-widest backdrop-blur-md">AI INTEGRATIONS</div>
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute right-[5%] bottom-[20%] z-[2] hidden lg:block">
+        <div className="animate-float rounded-full border border-border bg-background/70 px-4 py-2 font-mono text-xs tracking-widest backdrop-blur-md" style={{ animationDelay: "1.4s" }}>THREE.JS</div>
+      </div>
+
       <motion.div
         style={{ y: heroY, opacity: heroOpacity }}
         className="
@@ -113,6 +130,7 @@ const HomeSection = () => {
           sm:px-6
           lg:px-12
           text-center
+          lg:text-left
           max-h-full
         "
       >
@@ -125,6 +143,14 @@ const HomeSection = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
+          {/* Availability badge */}
+          <div className="mb-6 flex justify-center lg:justify-start">
+            <span className="inline-flex items-center gap-2.5 rounded-full border border-border bg-background/70 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground backdrop-blur-md">
+              <span className="ping-dot h-2 w-2 rounded-full bg-foreground" />
+              Available for projects
+            </span>
+          </div>
+
           {/* Heading */}
 
           <h1
@@ -142,8 +168,23 @@ const HomeSection = () => {
             "
           >
             Building Digital <br className="hidden sm:block" />
-            <span className="text-primary"> Experiences</span> with Code
+            <span className="text-shimmer">Experiences</span> with Code
           </h1>
+
+          {/* Typing roles */}
+          <p className="mt-5 font-mono text-sm tracking-wide text-muted-foreground sm:text-base md:text-lg">
+            I build{" "}
+            <TypingText
+              words={[
+                "Next.js web apps",
+                "React interfaces",
+                "AI-powered products",
+                "Three.js experiences",
+                "fast, clean backends",
+              ]}
+              className="font-semibold text-foreground"
+            />
+          </p>
 
           {/* Description */}
 
@@ -152,6 +193,7 @@ const HomeSection = () => {
               text-muted-foreground
               max-w-2xl
               mx-auto
+              lg:mx-0
               text-sm
               md:text-lg
               mt-6
@@ -171,7 +213,7 @@ const HomeSection = () => {
 
           {/* Buttons */}
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
