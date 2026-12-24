@@ -8,7 +8,7 @@ aprom live push pandra setup idhu.
 | Branch | Use | URL |
 | --- | --- | --- |
 | `main` | **Production / Live** — real visitors paakura site | https://portfolio-zeta-topaz-ss0uq2zzd3.vercel.app |
-| `development` | **Preview** — pudhu changes first inga check pannalam | Vercel preview link (development branch) |
+| `development` | **Preview** — pudhu changes first inga check pannalam | https://portfolio-git-development-developers-team6.vercel.app |
 
 Repo: https://github.com/raja-developer800/portfolio
 
