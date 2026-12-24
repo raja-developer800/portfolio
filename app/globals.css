@@ -218,17 +218,21 @@
 }
 .ping-dot { animation: ping-dot 1.9s ease-out infinite; }
 
-@keyframes shimmer-x {
-  0% { background-position: 200% center; }
-  100% { background-position: -200% center; }
+/* Heading accent: solid foreground text (no background-clip:text — that
+   rendered as a white block in some browsers) with an animated underline
+   sweep underneath the word instead. */
+@keyframes accent-underline {
+  0% { background-size: 0% 0.09em; }
+  55% { background-size: 100% 0.09em; }
+  100% { background-size: 100% 0.09em; }
 }
-.text-shimmer {
-  background: linear-gradient(110deg, var(--foreground) 42%, oklch(0.708 0 0) 50%, var(--foreground) 58%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer-x 5.5s linear infinite;
+.heading-accent {
+  color: var(--foreground);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 96%;
+  background-size: 100% 0.09em;
+  animation: accent-underline 3.2s ease-in-out infinite alternate;
 }
 
 @keyframes spin-slower { to { transform: rotate(360deg); } }
@@ -238,7 +242,21 @@ html, body { overflow-x: clip; }
 
 @media (prefers-reduced-motion: reduce) {
   .typing-caret, .beam-flow, .node-pulse, .animate-float,
-  .animate-float-slow, .ping-dot, .text-shimmer, .animate-spin-slower {
+  .animate-float-slow, .ping-dot, .heading-accent, .animate-spin-slower {
     animation: none !important;
+  }
+}
+
+/* Fade the hero globe out on the text side so particles never sit
+   behind the headline. Desktop: fade from the left. Mobile/tablet:
+   globe is at the top, so fade downward into the text area. */
+.three-hero-mask {
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 34%, transparent 62%);
+  mask-image: linear-gradient(to bottom, black 0%, black 34%, transparent 62%);
+}
+@media (min-width: 1024px) {
+  .three-hero-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 44%, black 70%);
+    mask-image: linear-gradient(to right, transparent 0%, transparent 44%, black 70%);
   }
 }

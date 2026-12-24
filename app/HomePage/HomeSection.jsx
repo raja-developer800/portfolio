@@ -17,11 +17,12 @@ import Spotlight from "@/components/Spotlight";
 
 const HomeSection = () => {
   const { scrollY } = useScroll();
-  const heroY = useSpring(useTransform(scrollY, [0, 600], [0, 90]), {
+  // Gentle parallax on the text block only. No opacity fade and the
+  // marquee is outside this transform, so nothing hides/clips on scroll.
+  const heroY = useSpring(useTransform(scrollY, [0, 600], [0, 26]), {
     stiffness: 60,
     damping: 20,
   });
-  const heroOpacity = useTransform(scrollY, [0, 520], [1, 0.25]);
 
   const techs = [
     {
@@ -68,16 +69,16 @@ const HomeSection = () => {
       className="
         relative
         flex
+        flex-col
         items-center
         justify-center
         overflow-hidden
         min-h-[100svh]
-        pt-16
-        pb-4
-        sm:pt-20
-        sm:pb-8
-        md:pt-20
-        md:pb-0
+        pt-24
+        pb-10
+        sm:pt-24
+        lg:pt-20
+        lg:pb-8
       "
     >
       {/* Background Glow */}
@@ -105,21 +106,20 @@ const HomeSection = () => {
 
       {/* Mouse lighting + readability vignette (text side stays clear) */}
       <Spotlight />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-background/70 via-transparent to-background lg:bg-gradient-to-r lg:from-background/85 lg:via-background/25 lg:to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-background/80 via-background/30 to-background lg:bg-gradient-to-r lg:from-background lg:via-background/70 lg:via-45% lg:to-transparent lg:to-75%" />
 
       {/* Floating badges around the globe (desktop) */}
-      <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[22%] z-[2] hidden lg:block">
+      <div aria-hidden="true" className="pointer-events-none absolute right-[6%] top-[18%] z-[2] hidden lg:block">
         <div className="animate-float rounded-2xl border border-border bg-background/70 px-4 py-2.5 font-mono text-xs tracking-widest backdrop-blur-md">NEXT.JS 16</div>
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute right-[22%] bottom-[30%] z-[2] hidden lg:block">
+      <div aria-hidden="true" className="pointer-events-none absolute right-[24%] bottom-[34%] z-[2] hidden lg:block">
         <div className="animate-float-slow rounded-2xl border border-border bg-background/70 px-4 py-2.5 font-mono text-xs tracking-widest backdrop-blur-md">AI INTEGRATIONS</div>
       </div>
-      <div aria-hidden="true" className="pointer-events-none absolute right-[5%] bottom-[20%] z-[2] hidden lg:block">
+      <div aria-hidden="true" className="pointer-events-none absolute right-[4%] bottom-[24%] z-[2] hidden lg:block">
         <div className="animate-float rounded-full border border-border bg-background/70 px-4 py-2 font-mono text-xs tracking-widest backdrop-blur-md" style={{ animationDelay: "1.4s" }}>THREE.JS</div>
       </div>
 
-      <motion.div
-        style={{ y: heroY, opacity: heroOpacity }}
+      <div
         className="
           relative
           z-10
@@ -131,7 +131,6 @@ const HomeSection = () => {
           lg:px-12
           text-center
           lg:text-left
-          max-h-full
         "
       >
         {/* ================================================================
@@ -139,12 +138,14 @@ const HomeSection = () => {
         ================================================================= */}
 
         <motion.div
+          style={{ y: heroY }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
+          className="mx-auto max-w-2xl lg:mx-0 lg:max-w-[42rem]"
         >
           {/* Availability badge */}
-          <div className="mb-6 flex justify-center lg:justify-start">
+          <div className="mb-5 flex justify-center lg:justify-start">
             <span className="inline-flex items-center gap-2.5 rounded-full border border-border bg-background/70 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground backdrop-blur-md">
               <span className="ping-dot h-2 w-2 rounded-full bg-foreground" />
               Available for projects
@@ -158,7 +159,8 @@ const HomeSection = () => {
               text-4xl
               sm:text-4xl
               md:text-5xl
-              lg:text-7xl
+              lg:text-6xl
+              xl:text-7xl
               font-bold
               font-sans
               tracking-tight
@@ -168,11 +170,11 @@ const HomeSection = () => {
             "
           >
             Building Digital <br className="hidden sm:block" />
-            <span className="text-shimmer">Experiences</span> with Code
+            <span className="heading-accent">Experiences</span> with Code
           </h1>
 
           {/* Typing roles */}
-          <p className="mt-5 font-mono text-sm tracking-wide text-muted-foreground sm:text-base md:text-lg">
+          <p className="mt-4 font-mono text-sm tracking-wide text-muted-foreground sm:text-base md:text-lg">
             I build{" "}
             <TypingText
               words={[
@@ -191,15 +193,15 @@ const HomeSection = () => {
           <p
             className="
               text-muted-foreground
-              max-w-2xl
+              max-w-xl
               mx-auto
               lg:mx-0
               text-sm
               md:text-lg
-              mt-6
-              sm:mt-8
-              mb-7
-              md:mb-10
+              mt-4
+              sm:mt-5
+              mb-6
+              md:mb-8
               leading-[1.55]
               sm:leading-relaxed
               px-2
@@ -304,10 +306,12 @@ const HomeSection = () => {
           }}
           className="
             relative
-            mt-6
+            z-10
+            mt-8
             sm:mt-10
-            md:mt-20
+            lg:mt-12
             w-full
+            shrink-0
             overflow-hidden
           "
         >
@@ -440,7 +444,7 @@ const HomeSection = () => {
             </div>
           </div>
         </motion.div>
-      </motion.div>
+      </div>
 
       {/* ================================================================
           MARQUEE STYLES
@@ -474,12 +478,6 @@ const HomeSection = () => {
 
 
 
-        @media (max-width: 639px) {
-          #home {
-            min-height: auto;
-            display: block;
-          }
-        }
 
         @media (min-width: 768px) {
           .home-tech-track {

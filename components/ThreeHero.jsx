@@ -143,9 +143,12 @@ export default function ThreeHero({ className = "" }) {
       camera.updateProjectionMatrix();
       // Globe sits right of the (left-aligned) headline on desktop,
       // upper-right on tablet, top-centre small on mobile — text stays clear.
-      if (w > 1024) { group.position.x = 3.35; baseY = 0.15; baseScale = 0.92; }
-      else if (w >= 640) { group.position.x = 2.5; baseY = 1.15; baseScale = 0.68; }
-      else { group.position.x = 0; baseY = 2.55; baseScale = 0.55; }
+      // Globe kept well clear of the headline: far right + smaller on
+      // desktop (headline column ends ~51% width, globe starts ~61%),
+      // upper-right on tablet, top-centre small + faint on mobile.
+      if (w > 1024) { group.position.x = 4.15; baseY = 0.35; baseScale = 0.78; }
+      else if (w >= 640) { group.position.x = 3.3; baseY = 1.9; baseScale = 0.5; }
+      else { group.position.x = 0; baseY = 3.0; baseScale = 0.46; }
       group.position.y = baseY;
       group.scale.setScalar(baseScale);
     };
@@ -238,7 +241,7 @@ export default function ThreeHero({ className = "" }) {
     <div
       ref={mountRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 z-0 opacity-55 dark:opacity-80 ${className}`}
+      className={`three-hero-mask pointer-events-none absolute inset-0 z-0 opacity-45 dark:opacity-65 lg:opacity-75 lg:dark:opacity-90 ${className}`}
     />
   );
 }

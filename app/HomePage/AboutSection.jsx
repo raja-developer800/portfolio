@@ -9,6 +9,11 @@ import {
   useSpring,
   useMotionValueEvent,
 } from "framer-motion";
+import dynamic from "next/dynamic";
+
+const ThreeWave = dynamic(() => import("@/components/ThreeWave"), {
+  ssr: false,
+});
 import {
   Cpu,
   Globe,
@@ -107,8 +112,10 @@ const AboutSection = () => {
   return (
     <section
       id="about"
-      className="pt-16 relative overflow-hidden bg-background"
+      className="pt-16 pb-20 relative overflow-hidden bg-background"
     >
+      {/* Three.js torus knot + floating shapes + particle wave */}
+      <ThreeWave />
       {/* Background Decorative Glows - Adjusted for Light Mode */}
       <div className="absolute top-0 right-0 w-100 h-100 bg-primary/5 blur-[100px] rounded-full -z-10 opacity-60 dark:opacity-100" />
       <div className="absolute bottom-0 left-0 w-100 h-100 bg-primary/10 blur-[130px] rounded-full -z-10 opacity-40 dark:opacity-100" />
