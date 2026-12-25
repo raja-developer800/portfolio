@@ -7,11 +7,22 @@ import dynamic from "next/dynamic";
 const ThreeHero = dynamic(() => import("@/components/ThreeHero"), {
   ssr: false,
 });
-import { ArrowRight, Github, Linkedin } from "lucide-react";
+import { ArrowRight, Github, Linkedin, Orbit, Sparkles } from "lucide-react";
 import { RiNextjsFill, RiTailwindCssFill } from "react-icons/ri";
 import { FaNodeJs, FaReact } from "react-icons/fa";
-import { DiMongodb } from "react-icons/di";
-import { SiExpress } from "react-icons/si";
+import {
+  SiClaude,
+  SiExpress,
+  SiGithub,
+  SiHostinger,
+  SiMongodb,
+  SiMysql,
+  SiOpenai,
+  SiRender,
+  SiThreedotjs,
+  SiVercel,
+} from "react-icons/si";
+import { SKILLS } from "@/lib/skills";
 import TypingText from "@/components/TypingText";
 import Spotlight from "@/components/Spotlight";
 
@@ -24,38 +35,30 @@ const HomeSection = () => {
     damping: 20,
   });
 
-  const techs = [
-    {
-      name: "Next.js",
-      info: "Web Applications",
-      icon: <RiNextjsFill size={24} />,
-    },
-    {
-      name: "React",
-      info: "UI Development",
-      icon: <FaReact size={24} />,
-    },
-    {
-      name: "Node.js",
-      info: "Backend Development",
-      icon: <FaNodeJs size={24} />,
-    },
-    {
-      name: "Tailwind CSS",
-      info: "Interface Styling",
-      icon: <RiTailwindCssFill size={24} />,
-    },
-    {
-      name: "Express.js",
-      info: "API Development",
-      icon: <SiExpress size={24} />,
-    },
-    {
-      name: "MongoDB",
-      info: "Data Management",
-      icon: <DiMongodb size={26} />,
-    },
-  ];
+  // Shared skill list (lib/skills.js) — same source as the globe
+  // labels, so nothing repeats in the hero.
+  const skillIcons = {
+    "Next.js": <RiNextjsFill size={24} />,
+    React: <FaReact size={24} />,
+    "Node.js": <FaNodeJs size={24} />,
+    "Express.js": <SiExpress size={24} />,
+    MongoDB: <SiMongodb size={24} />,
+    MySQL: <SiMysql size={24} />,
+    "Tailwind CSS": <RiTailwindCssFill size={24} />,
+    "Three.js": <SiThreedotjs size={24} />,
+    GitHub: <SiGithub size={24} />,
+    Vercel: <SiVercel size={24} />,
+    Render: <SiRender size={24} />,
+    Hostinger: <SiHostinger size={24} />,
+    Claude: <SiClaude size={24} />,
+    Antigravity: <Orbit size={24} />,
+    Codex: <SiOpenai size={24} />,
+    AI: <Sparkles size={24} />,
+  };
+  const techs = SKILLS.map((skill) => ({
+    ...skill,
+    icon: skillIcons[skill.name],
+  }));
 
   /*
    * Duplicate the technologies so the marquee can loop continuously.
@@ -107,17 +110,6 @@ const HomeSection = () => {
       {/* Mouse lighting + readability vignette (text side stays clear) */}
       <Spotlight />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-background/80 via-background/30 to-background lg:bg-gradient-to-r lg:from-background lg:via-background/70 lg:via-45% lg:to-transparent lg:to-75%" />
-
-      {/* Floating badges around the globe (desktop) */}
-      <div aria-hidden="true" className="pointer-events-none absolute right-[6%] top-[18%] z-[2] hidden lg:block">
-        <div className="animate-float rounded-2xl border border-border bg-background/70 px-4 py-2.5 font-mono text-xs tracking-widest backdrop-blur-md">NEXT.JS 16</div>
-      </div>
-      <div aria-hidden="true" className="pointer-events-none absolute right-[24%] bottom-[34%] z-[2] hidden lg:block">
-        <div className="animate-float-slow rounded-2xl border border-border bg-background/70 px-4 py-2.5 font-mono text-xs tracking-widest backdrop-blur-md">AI INTEGRATIONS</div>
-      </div>
-      <div aria-hidden="true" className="pointer-events-none absolute right-[4%] bottom-[24%] z-[2] hidden lg:block">
-        <div className="animate-float rounded-full border border-border bg-background/70 px-4 py-2 font-mono text-xs tracking-widest backdrop-blur-md" style={{ animationDelay: "1.4s" }}>THREE.JS</div>
-      </div>
 
       <div
         className="
@@ -462,7 +454,7 @@ const HomeSection = () => {
           width: max-content;
           align-items: center;
           gap: 12px;
-          animation: homeTechMarquee 24s linear infinite;
+          animation: homeTechMarquee 44s linear infinite;
           will-change: transform;
         }
 
@@ -479,10 +471,14 @@ const HomeSection = () => {
 
 
 
+        .home-tech-marquee:hover .home-tech-track {
+          animation-play-state: paused;
+        }
+
         @media (min-width: 768px) {
           .home-tech-track {
             gap: 16px;
-            animation-duration: 28s;
+            animation-duration: 52s;
           }
         }
 

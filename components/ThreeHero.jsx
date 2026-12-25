@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { SKILLS } from "@/lib/skills";
 
 /**
  * Three.js hero background — neutral (shadcn-style) particle sphere with
@@ -9,18 +10,8 @@ import * as THREE from "three";
  * light/dark theme, caps pixel ratio, cleans up on unmount, and renders a
  * single static frame when the user prefers reduced motion.
  */
-// Technologies pinned to points on the globe surface (lat/lon degrees).
-// They rotate with the particle sphere and fade out on the far side.
-const GLOBE_TECHS = [
-  { name: "Next.js", lat: 28, lon: 10 },
-  { name: "React", lat: -18, lon: 58 },
-  { name: "Node.js", lat: 38, lon: 118 },
-  { name: "Express.js", lat: -34, lon: 168 },
-  { name: "MongoDB", lat: 14, lon: 218 },
-  { name: "Tailwind CSS", lat: -12, lon: 268 },
-  { name: "Three.js", lat: 46, lon: 308 },
-  { name: "AI", lat: -46, lon: 338 },
-];
+// Technology labels pinned to the globe come from the shared SKILLS
+// list (lib/skills.js) — same source as the hero marquee, no duplicates.
 
 export default function ThreeHero({ className = "" }) {
   const mountRef = useRef(null);
@@ -116,7 +107,7 @@ export default function ThreeHero({ className = "" }) {
     // --- Technology labels anchored on the globe surface ---
     const labelGroup = new THREE.Group();
     group.add(labelGroup);
-    const labelAnchors = GLOBE_TECHS.map(({ lat, lon }) => {
+    const labelAnchors = SKILLS.map(({ lat, lon }) => {
       const phi = THREE.MathUtils.degToRad(90 - lat);
       const theta = THREE.MathUtils.degToRad(lon);
       const r = 3.28;
@@ -217,9 +208,9 @@ export default function ThreeHero({ className = "" }) {
     const clock = new THREE.Clock();
     const render = () => {
       const t = clock.getElapsedTime();
-      points.rotation.y = t * 0.11;
-      labelGroup.rotation.y = t * 0.11;
-      core.rotation.y = -t * 0.18;
+      points.rotation.y = t * 0.3;
+      labelGroup.rotation.y = t * 0.3;
+      core.rotation.y = -t * 0.32;
       core.rotation.x = t * 0.05;
       rings.forEach((ring, i) => {
         ring.rotation.z += 0.0012 * (i + 1);
@@ -295,12 +286,12 @@ export default function ThreeHero({ className = "" }) {
         ref={mountRef}
         className="three-hero-mask absolute inset-0 opacity-45 dark:opacity-65 lg:opacity-75 lg:dark:opacity-90"
       />
-      {GLOBE_TECHS.map((tech, i) => (
+      {SKILLS.map((tech, i) => (
         <span
           key={tech.name}
           ref={(el) => { labelRefs.current[i] = el; }}
           className={`absolute left-0 top-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-neutral-900/15 bg-white/70 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-800 shadow-sm backdrop-blur-sm will-change-transform dark:border-white/15 dark:bg-neutral-900/70 dark:text-neutral-100 ${
-            i < 4 ? "flex" : "hidden sm:flex"
+            tech.mobile ? "flex" : "hidden sm:flex"
           }`}
           style={{ opacity: 0 }}
         >
