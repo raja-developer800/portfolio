@@ -9,8 +9,22 @@ import * as THREE from "three";
  * light/dark theme, caps pixel ratio, cleans up on unmount, and renders a
  * single static frame when the user prefers reduced motion.
  */
+// Technologies pinned to points on the globe surface (lat/lon degrees).
+// They rotate with the particle sphere and fade out on the far side.
+const GLOBE_TECHS = [
+  { name: "Next.js", lat: 28, lon: 10 },
+  { name: "React", lat: -18, lon: 58 },
+  { name: "Node.js", lat: 38, lon: 118 },
+  { name: "Express.js", lat: -34, lon: 168 },
+  { name: "MongoDB", lat: 14, lon: 218 },
+  { name: "Tailwind CSS", lat: -12, lon: 268 },
+  { name: "Three.js", lat: 46, lon: 308 },
+  { name: "AI", lat: -46, lon: 338 },
+];
+
 export default function ThreeHero({ className = "" }) {
   const mountRef = useRef(null);
+  const labelRefs = useRef([]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -99,6 +113,39 @@ export default function ThreeHero({ className = "" }) {
       group.add(node); group.add(beam);
       orbiters.push({ node, beam, radius: 3.7 + (i % 3) * 0.45, speed: 0.25 + i * 0.05, phase: (i / 7) * Math.PI * 2, tilt: 0.5 + (i % 3) * 0.35 });
     }
+    // --- Technology labels anchored on the globe surface ---
+    const labelGroup = new THREE.Group();
+    group.add(labelGroup);
+    const labelAnchors = GLOBE_TECHS.map(({ lat, lon }) => {
+      const phi = THREE.MathUtils.degToRad(90 - lat);
+      const theta = THREE.MathUtils.degToRad(lon);
+      const r = 3.28;
+      return new THREE.Vector3(
+        r * Math.sin(phi) * Math.sin(theta),
+        r * Math.cos(phi),
+        r * Math.sin(phi) * Math.cos(theta),
+      );
+    });
+    const tmpV = new THREE.Vector3();
+    const updateLabels = () => {
+      const w = mount.clientWidth || 1;
+      const h = mount.clientHeight || 1;
+      labelAnchors.forEach((anchor, i) => {
+        const el = labelRefs.current[i];
+        if (!el) return;
+        tmpV.copy(anchor).applyMatrix4(labelGroup.matrixWorld);
+        // Facing: how far toward the camera this point is vs globe centre.
+        const facing = (tmpV.z - group.position.z) / (3.28 * baseScale || 1);
+        tmpV.project(camera);
+        const x = (tmpV.x * 0.5 + 0.5) * w;
+        const y = (-tmpV.y * 0.5 + 0.5) * h;
+        const opacity = THREE.MathUtils.clamp((facing + 0.15) / 0.55, 0, 1);
+        el.style.transform = `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(0.82 + opacity * 0.18).toFixed(3)})`;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.visibility = opacity <= 0.02 ? "hidden" : "visible";
+      });
+    };
+
     // --- Starfield backdrop ---
     const starCount = isMobile ? 260 : 520;
     const starPos = new Float32Array(starCount * 3);
@@ -171,6 +218,7 @@ export default function ThreeHero({ className = "" }) {
     const render = () => {
       const t = clock.getElapsedTime();
       points.rotation.y = t * 0.11;
+      labelGroup.rotation.y = t * 0.11;
       core.rotation.y = -t * 0.18;
       core.rotation.x = t * 0.05;
       rings.forEach((ring, i) => {
@@ -192,7 +240,9 @@ export default function ThreeHero({ className = "" }) {
       group.position.y +=
         (baseY + window.scrollY * 0.0016 - group.position.y) *
         0.06;
+      group.updateMatrixWorld();
       renderer.render(scene, camera);
+      updateLabels();
       if (visible && !reducedMotion) raf = requestAnimationFrame(render);
     };
 
@@ -210,7 +260,9 @@ export default function ThreeHero({ className = "" }) {
     visibilityObserver.observe(mount);
 
     if (reducedMotion) {
+      group.updateMatrixWorld();
       renderer.render(scene, camera);
+      updateLabels();
     } else {
       raf = requestAnimationFrame(render);
     }
@@ -238,10 +290,24 @@ export default function ThreeHero({ className = "" }) {
   }, []);
 
   return (
-    <div
-      ref={mountRef}
-      aria-hidden="true"
-      className={`three-hero-mask pointer-events-none absolute inset-0 z-0 opacity-45 dark:opacity-65 lg:opacity-75 lg:dark:opacity-90 ${className}`}
-    />
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 z-0 ${className}`}>
+      <div
+        ref={mountRef}
+        className="three-hero-mask absolute inset-0 opacity-45 dark:opacity-65 lg:opacity-75 lg:dark:opacity-90"
+      />
+      {GLOBE_TECHS.map((tech, i) => (
+        <span
+          key={tech.name}
+          ref={(el) => { labelRefs.current[i] = el; }}
+          className={`absolute left-0 top-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-neutral-900/15 bg-white/70 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-800 shadow-sm backdrop-blur-sm will-change-transform dark:border-white/15 dark:bg-neutral-900/70 dark:text-neutral-100 ${
+            i < 4 ? "flex" : "hidden sm:flex"
+          }`}
+          style={{ opacity: 0 }}
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-neutral-900 dark:bg-white" />
+          {tech.name}
+        </span>
+      ))}
+    </div>
   );
 }

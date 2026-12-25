@@ -114,8 +114,7 @@ const AboutSection = () => {
       id="about"
       className="pt-16 pb-20 relative overflow-hidden"
     >
-      {/* No background animation behind the cards: the site-wide snake
-          roams behind the whole page (SnakeField) and the particle wave
+      {/* No background animation behind the cards: the particle wave
           gets its own visible strip below the grid. Only soft glows in
           the empty corners here. */}
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 bg-primary/5 blur-[110px] rounded-full opacity-60 dark:opacity-100" />
