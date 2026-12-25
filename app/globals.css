@@ -173,3 +173,90 @@
     background-color: var(--primary);
   }
 }
+
+/* ===== Hero effects: lighting, typing, beams, infinite motion ===== */
+.spotlight {
+  --spot-x: 70%;
+  --spot-y: 35%;
+  background: radial-gradient(
+    560px circle at var(--spot-x) var(--spot-y),
+    oklch(0.145 0 0 / 0.10),
+    transparent 65%
+  );
+}
+.dark .spotlight {
+  background: radial-gradient(
+    640px circle at var(--spot-x) var(--spot-y),
+    oklch(0.985 0 0 / 0.13),
+    transparent 65%
+  );
+}
+
+@keyframes caret-blink { 0%, 45% { opacity: 1; } 50%, 95% { opacity: 0; } }
+.typing-caret { animation: caret-blink 1.05s step-end infinite; }
+
+@keyframes beam-dash { to { stroke-dashoffset: -216; } }
+.beam-flow { animation: beam-dash 3.2s linear infinite; }
+
+@keyframes node-ring {
+  0% { transform: scale(0.55); opacity: 0.9; }
+  70% { transform: scale(1.5); opacity: 0; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.node-pulse { animation: node-ring 2.8s ease-out infinite; }
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.animate-float { animation: float-y 5s ease-in-out infinite; }
+.animate-float-slow { animation: float-y 7.5s ease-in-out infinite; }
+
+@keyframes ping-dot {
+  0% { box-shadow: 0 0 0 0 oklch(0.556 0 0 / 0.55); }
+  80%, 100% { box-shadow: 0 0 0 9px oklch(0.556 0 0 / 0); }
+}
+.ping-dot { animation: ping-dot 1.9s ease-out infinite; }
+
+/* Heading accent: solid foreground text (no background-clip:text — that
+   rendered as a white block in some browsers) with an animated underline
+   sweep underneath the word instead. */
+@keyframes accent-underline {
+  0% { background-size: 0% 0.09em; }
+  55% { background-size: 100% 0.09em; }
+  100% { background-size: 100% 0.09em; }
+}
+.heading-accent {
+  color: var(--foreground);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 96%;
+  background-size: 100% 0.09em;
+  animation: accent-underline 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes spin-slower { to { transform: rotate(360deg); } }
+.animate-spin-slower { animation: spin-slower 26s linear infinite; }
+
+html, body { overflow-x: clip; }
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-caret, .beam-flow, .node-pulse, .animate-float,
+  .animate-float-slow, .ping-dot, .heading-accent, .animate-spin-slower {
+    animation: none !important;
+  }
+}
+
+/* Fade the hero globe out on the text side so particles never sit
+   behind the headline. Desktop: fade from the left. Mobile/tablet:
+   globe is at the top, so fade downward into the text area. */
+.three-hero-mask {
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 34%, transparent 62%);
+  mask-image: linear-gradient(to bottom, black 0%, black 34%, transparent 62%);
+}
+@media (min-width: 1024px) {
+  .three-hero-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 44%, black 70%);
+    mask-image: linear-gradient(to right, transparent 0%, transparent 44%, black 70%);
+  }
+}

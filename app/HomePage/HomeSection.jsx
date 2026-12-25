@@ -7,52 +7,58 @@ import dynamic from "next/dynamic";
 const ThreeHero = dynamic(() => import("@/components/ThreeHero"), {
   ssr: false,
 });
-import { ArrowRight, Github, Linkedin } from "lucide-react";
+import { ArrowRight, Github, Linkedin, Orbit, Sparkles } from "lucide-react";
 import { RiNextjsFill, RiTailwindCssFill } from "react-icons/ri";
 import { FaNodeJs, FaReact } from "react-icons/fa";
-import { DiMongodb } from "react-icons/di";
-import { SiExpress } from "react-icons/si";
+import {
+  SiClaude,
+  SiExpress,
+  SiGithub,
+  SiHostinger,
+  SiMongodb,
+  SiMysql,
+  SiOpenai,
+  SiRender,
+  SiThreedotjs,
+  SiVercel,
+} from "react-icons/si";
+import { SKILLS } from "@/lib/skills";
+import TypingText from "@/components/TypingText";
+import Spotlight from "@/components/Spotlight";
 
 const HomeSection = () => {
   const { scrollY } = useScroll();
-  const heroY = useSpring(useTransform(scrollY, [0, 600], [0, 90]), {
+  // Gentle parallax on the text block only. No opacity fade and the
+  // marquee is outside this transform, so nothing hides/clips on scroll.
+  const heroY = useSpring(useTransform(scrollY, [0, 600], [0, 26]), {
     stiffness: 60,
     damping: 20,
   });
-  const heroOpacity = useTransform(scrollY, [0, 520], [1, 0.25]);
 
-  const techs = [
-    {
-      name: "Next.js",
-      info: "Web Applications",
-      icon: <RiNextjsFill size={24} />,
-    },
-    {
-      name: "React",
-      info: "UI Development",
-      icon: <FaReact size={24} />,
-    },
-    {
-      name: "Node.js",
-      info: "Backend Development",
-      icon: <FaNodeJs size={24} />,
-    },
-    {
-      name: "Tailwind CSS",
-      info: "Interface Styling",
-      icon: <RiTailwindCssFill size={24} />,
-    },
-    {
-      name: "Express.js",
-      info: "API Development",
-      icon: <SiExpress size={24} />,
-    },
-    {
-      name: "MongoDB",
-      info: "Data Management",
-      icon: <DiMongodb size={26} />,
-    },
-  ];
+  // Shared skill list (lib/skills.js) — same source as the globe
+  // labels, so nothing repeats in the hero.
+  const skillIcons = {
+    "Next.js": <RiNextjsFill size={24} />,
+    React: <FaReact size={24} />,
+    "Node.js": <FaNodeJs size={24} />,
+    "Express.js": <SiExpress size={24} />,
+    MongoDB: <SiMongodb size={24} />,
+    MySQL: <SiMysql size={24} />,
+    "Tailwind CSS": <RiTailwindCssFill size={24} />,
+    "Three.js": <SiThreedotjs size={24} />,
+    GitHub: <SiGithub size={24} />,
+    Vercel: <SiVercel size={24} />,
+    Render: <SiRender size={24} />,
+    Hostinger: <SiHostinger size={24} />,
+    Claude: <SiClaude size={24} />,
+    Antigravity: <Orbit size={24} />,
+    Codex: <SiOpenai size={24} />,
+    AI: <Sparkles size={24} />,
+  };
+  const techs = SKILLS.map((skill) => ({
+    ...skill,
+    icon: skillIcons[skill.name],
+  }));
 
   /*
    * Duplicate the technologies so the marquee can loop continuously.
@@ -66,16 +72,16 @@ const HomeSection = () => {
       className="
         relative
         flex
+        flex-col
         items-center
         justify-center
         overflow-hidden
         min-h-[100svh]
-        pt-16
-        pb-4
-        sm:pt-20
-        sm:pb-8
-        md:pt-20
-        md:pb-0
+        pt-24
+        pb-10
+        sm:pt-24
+        lg:pt-20
+        lg:pb-8
       "
     >
       {/* Background Glow */}
@@ -101,8 +107,11 @@ const HomeSection = () => {
       {/* Three.js particle sphere + rings (neutral theme) */}
       <ThreeHero />
 
-      <motion.div
-        style={{ y: heroY, opacity: heroOpacity }}
+      {/* Mouse lighting + readability vignette (text side stays clear) */}
+      <Spotlight />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-background/80 via-background/30 to-background lg:bg-gradient-to-r lg:from-background lg:via-background/70 lg:via-45% lg:to-transparent lg:to-75%" />
+
+      <div
         className="
           relative
           z-10
@@ -113,7 +122,7 @@ const HomeSection = () => {
           sm:px-6
           lg:px-12
           text-center
-          max-h-full
+          lg:text-left
         "
       >
         {/* ================================================================
@@ -121,10 +130,20 @@ const HomeSection = () => {
         ================================================================= */}
 
         <motion.div
+          style={{ y: heroY }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
+          className="mx-auto max-w-2xl lg:mx-0 lg:max-w-[42rem]"
         >
+          {/* Availability badge */}
+          <div className="mb-5 flex justify-center lg:justify-start">
+            <span className="inline-flex items-center gap-2.5 rounded-full border border-border bg-background/70 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground backdrop-blur-md">
+              <span className="ping-dot h-2 w-2 rounded-full bg-foreground" />
+              Available for projects
+            </span>
+          </div>
+
           {/* Heading */}
 
           <h1
@@ -132,7 +151,8 @@ const HomeSection = () => {
               text-4xl
               sm:text-4xl
               md:text-5xl
-              lg:text-7xl
+              lg:text-6xl
+              xl:text-7xl
               font-bold
               font-sans
               tracking-tight
@@ -142,22 +162,38 @@ const HomeSection = () => {
             "
           >
             Building Digital <br className="hidden sm:block" />
-            <span className="text-primary"> Experiences</span> with Code
+            <span className="heading-accent">Experiences</span> with Code
           </h1>
+
+          {/* Typing roles */}
+          <p className="mt-4 font-mono text-sm tracking-wide text-muted-foreground sm:text-base md:text-lg">
+            I build{" "}
+            <TypingText
+              words={[
+                "Next.js web apps",
+                "React interfaces",
+                "AI-powered products",
+                "Three.js experiences",
+                "fast, clean backends",
+              ]}
+              className="font-semibold text-foreground"
+            />
+          </p>
 
           {/* Description */}
 
           <p
             className="
               text-muted-foreground
-              max-w-2xl
+              max-w-xl
               mx-auto
+              lg:mx-0
               text-sm
               md:text-lg
-              mt-6
-              sm:mt-8
-              mb-7
-              md:mb-10
+              mt-4
+              sm:mt-5
+              mb-6
+              md:mb-8
               leading-[1.55]
               sm:leading-relaxed
               px-2
@@ -171,7 +207,7 @@ const HomeSection = () => {
 
           {/* Buttons */}
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -262,10 +298,12 @@ const HomeSection = () => {
           }}
           className="
             relative
-            mt-6
+            z-10
+            mt-8
             sm:mt-10
-            md:mt-20
+            lg:mt-12
             w-full
+            shrink-0
             overflow-hidden
           "
         >
@@ -398,7 +436,7 @@ const HomeSection = () => {
             </div>
           </div>
         </motion.div>
-      </motion.div>
+      </div>
 
       {/* ================================================================
           MARQUEE STYLES
@@ -416,7 +454,7 @@ const HomeSection = () => {
           width: max-content;
           align-items: center;
           gap: 12px;
-          animation: homeTechMarquee 24s linear infinite;
+          animation: homeTechMarquee 44s linear infinite;
           will-change: transform;
         }
 
@@ -432,17 +470,15 @@ const HomeSection = () => {
 
 
 
-        @media (max-width: 639px) {
-          #home {
-            min-height: auto;
-            display: block;
-          }
+
+        .home-tech-marquee:hover .home-tech-track {
+          animation-play-state: paused;
         }
 
         @media (min-width: 768px) {
           .home-tech-track {
             gap: 16px;
-            animation-duration: 28s;
+            animation-duration: 52s;
           }
         }
 
