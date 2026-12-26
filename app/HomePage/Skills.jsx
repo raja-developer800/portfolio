@@ -149,10 +149,10 @@ const Skills = () => {
       : SKILLS.filter((skill) => skill.category === activeTab);
 
   return (
-    <section id="skills" className="relative py-24">
-      <div className="max-w-7xl mx-auto px-6 lg:px-12">
+    <section id="skills" className="relative py-16 sm:py-24">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-12">
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-16">
           <div>
             <motion.div
               initial={{ opacity: 0, x: -20 }}
@@ -174,7 +174,7 @@ const Skills = () => {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-5 py-2 rounded-xl tracking-wider text-xs font-semibold transition-all duration-300 ${
+                className={`px-4 py-3 sm:px-5 sm:py-2 rounded-xl tracking-wider text-xs font-semibold transition-all duration-300 ${
                   activeTab === tab
                     ? "bg-foreground text-background shadow-lg"
                     : "text-muted-foreground hover:text-foreground hover:bg-background dark:hover:bg-zinc-800"
@@ -187,10 +187,10 @@ const Skills = () => {
         </div>
 
         {/* Beam-connect: how the stack connects */}
-        <BeamConnect className="mb-10 rounded-[2rem] border border-border bg-muted/30 px-2 py-4 dark:bg-muted/20" />
+        <BeamConnect className="mb-8 sm:mb-10 rounded-[2rem] border border-border bg-muted/30 px-2 py-4 dark:bg-muted/20" />
 
         {/* Dynamic Grid Layout */}
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
           <AnimatePresence mode="popLayout">
             {filteredSkills.map((skill) => (
               <motion.div
@@ -200,7 +200,7 @@ const Skills = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.3 }}
-                className={`relative group overflow-hidden rounded-[2rem] border ${skill.border} ${skill.color} ${skill.span} p-8 flex flex-col justify-between min-h-[220px] transition-all hover:shadow-2xl hover:shadow-primary/5`}
+                className={`relative group overflow-hidden rounded-[2rem] border ${skill.border} ${skill.color} ${skill.span} p-6 sm:p-8 flex flex-col justify-between min-h-[190px] sm:min-h-[220px] transition-all hover:shadow-2xl hover:shadow-primary/5`}
               >
                 {/* Background Gradient Glow */}
                 <div className="absolute -right-10 -top-10 w-32 h-32 bg-primary/5 blur-[50px] group-hover:bg-primary/10 transition-colors" />

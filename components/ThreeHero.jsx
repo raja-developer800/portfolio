@@ -186,7 +186,7 @@ export default function ThreeHero({ className = "" }) {
       // upper-right on tablet, top-centre small + faint on mobile.
       if (w > 1024) { group.position.x = 4.15; baseY = 0.35; baseScale = 0.78; }
       else if (w >= 640) { group.position.x = 3.3; baseY = 1.9; baseScale = 0.5; }
-      else { group.position.x = 0; baseY = 3.0; baseScale = 0.46; }
+      else { group.position.x = 0; baseY = 3.35; baseScale = 0.42; }
       group.position.y = baseY;
       group.scale.setScalar(baseScale);
     };

@@ -115,7 +115,7 @@ const Navbar = () => {
             <div className="relative z-50">
               <button
                 onClick={() => setThemeOpen(!themeOpen)}
-                className="p-2 rounded-full hover:bg-accent transition-colors border border-border/50 flex items-center justify-center text-foreground bg-background"
+                className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-accent sm:h-auto sm:w-auto sm:p-2 transition-colors border border-border/50 flex items-center justify-center text-foreground bg-background"
               >
                 <Sun className="h-[1.1rem] w-[1.1rem] sm:h-[1.2rem] sm:w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
                 <Moon className="absolute h-[1.1rem] w-[1.1rem] sm:h-[1.2rem] sm:w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
@@ -165,7 +165,7 @@ const Navbar = () => {
             <div className="lg:hidden flex items-center">
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="p-2 text-foreground hover:bg-accent rounded-md transition-colors"
+                className="flex h-11 w-11 items-center justify-center text-foreground hover:bg-accent rounded-md transition-colors sm:h-auto sm:w-auto sm:p-2"
               >
                 {isOpen ? <X size={26} /> : <Menu size={26} />}
               </button>

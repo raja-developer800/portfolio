@@ -7,7 +7,7 @@ import Parallax from "@/components/Parallax";
 export default function Home() {
   return (
     <>
-      <div className="relative z-10 min-h-screen mt-20 md:mt-14 lg:mt-5 overflow-x-clip">
+      <div className="relative z-10 min-h-screen mt-0 md:mt-14 lg:mt-5 overflow-x-clip">
         <HomeSection />
         <Parallax speed={36}>
           <AboutSection />

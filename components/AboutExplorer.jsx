@@ -181,7 +181,7 @@ export default function AboutExplorer() {
         className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/10 blur-[80px]"
       />
 
-      <div className="relative z-10 flex flex-1 flex-col p-6 sm:p-7">
+      <div className="relative z-10 flex flex-1 flex-col p-5 sm:p-7">
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
             <MousePointerClick size={12} />
@@ -209,7 +209,7 @@ export default function AboutExplorer() {
               tabIndex={tab === t.id ? 0 : -1}
               onClick={() => setTab(t.id)}
               onKeyDown={(e) => onTabKeyDown(e, i)}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-bold tracking-wide transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60 sm:text-sm ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-3 text-xs sm:py-2.5 font-bold tracking-wide transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/60 sm:text-sm ${
                 tab === t.id
                   ? "bg-foreground text-background shadow"
                   : "text-muted-foreground hover:text-foreground"

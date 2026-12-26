@@ -103,10 +103,10 @@ const ProjectsSection = () => {
   }, []);
 
   return (
-    <section id="projects" className="relative overflow-hidden pt-16">
-      <div className="mx-auto max-w-7xl px-6 lg:px-12">
+    <section id="projects" className="relative overflow-hidden pt-14 sm:pt-16">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-12">
         {/* Header */}
-        <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="mb-8 sm:mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <motion.div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-primary">
               <span className="h-0.5 w-8 bg-primary/30" />
@@ -184,14 +184,14 @@ const ProjectsSection = () => {
                 className={`
                   group
                   flex
-                  w-[235px]
+                  w-[268px]
                   flex-shrink-0
                   snap-start
                   flex-col
                   rounded-[1.5rem]
                   border
                   border-zinc-200
-                  p-3.5
+                  p-4 sm:p-3.5
                   shadow-sm
                   transition-all
                   duration-500

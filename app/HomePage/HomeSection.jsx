@@ -74,12 +74,14 @@ const HomeSection = () => {
         flex
         flex-col
         items-center
-        justify-center
+        justify-start
+        sm:justify-center
         overflow-hidden
         min-h-[100svh]
-        pt-24
-        pb-10
+        pt-20
+        pb-6
         sm:pt-24
+        sm:pb-10
         lg:pt-20
         lg:pb-8
       "
@@ -118,7 +120,12 @@ const HomeSection = () => {
           w-full
           max-w-7xl
           mx-auto
-          px-4
+          flex
+          flex-1
+          flex-col
+          sm:block
+          sm:flex-none
+          px-5
           sm:px-6
           lg:px-12
           text-center
@@ -134,11 +141,11 @@ const HomeSection = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mx-auto max-w-2xl lg:mx-0 lg:max-w-[42rem]"
+          className="mx-auto mt-[clamp(5rem,13svh,9rem)] w-full max-w-2xl sm:mt-0 lg:mx-0 lg:max-w-[42rem]"
         >
           {/* Availability badge */}
-          <div className="mb-5 flex justify-center lg:justify-start">
-            <span className="inline-flex items-center gap-2.5 rounded-full border border-border bg-background/70 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground backdrop-blur-md">
+          <div className="mb-6 flex justify-center sm:mb-5 lg:justify-start">
+            <span className="inline-flex items-center gap-2.5 rounded-full border border-border bg-background/70 px-4 py-2 font-mono sm:py-1.5 text-[11px] uppercase tracking-[0.22em] text-muted-foreground backdrop-blur-md">
               <span className="ping-dot h-2 w-2 rounded-full bg-foreground" />
               Available for projects
             </span>
@@ -148,7 +155,7 @@ const HomeSection = () => {
 
           <h1
             className="
-              text-4xl
+              text-[2.45rem] min-[380px]:text-[2.65rem]
               sm:text-4xl
               md:text-5xl
               lg:text-6xl
@@ -157,7 +164,7 @@ const HomeSection = () => {
               font-sans
               tracking-tight
               mb-0
-              leading-[1.02]
+              leading-[1.08]
               sm:leading-[1.1]
             "
           >
@@ -166,7 +173,7 @@ const HomeSection = () => {
           </h1>
 
           {/* Typing roles */}
-          <p className="mt-4 font-mono text-sm tracking-wide text-muted-foreground sm:text-base md:text-lg">
+          <p className="mt-6 font-mono text-[15px] tracking-wide text-muted-foreground sm:mt-4 sm:text-base md:text-lg">
             I build{" "}
             <TypingText
               words={[
@@ -188,15 +195,17 @@ const HomeSection = () => {
               max-w-xl
               mx-auto
               lg:mx-0
-              text-sm
+              text-[15px]
+              sm:text-sm
               md:text-lg
-              mt-4
+              mt-5
               sm:mt-5
-              mb-6
+              mb-8
+              sm:mb-6
               md:mb-8
-              leading-[1.55]
+              leading-7
               sm:leading-relaxed
-              px-2
+              px-1
               sm:px-0
             "
           >
@@ -207,7 +216,7 @@ const HomeSection = () => {
 
           {/* Buttons */}
 
-          <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-5 sm:gap-4">
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -217,7 +226,7 @@ const HomeSection = () => {
                 bg-primary
                 text-primary-foreground
                 px-8
-                py-3.5
+                py-4
                 sm:py-4
                 rounded-full
                 font-bold
@@ -243,14 +252,15 @@ const HomeSection = () => {
 
             {/* Social Links */}
 
-            <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex items-center gap-4">
               <motion.a
                 whileHover={{ y: -3 }}
                 href="https://github.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="
-                  p-3
+                  p-3.5
+                  sm:p-3
                   rounded-full
                   border
                   border-border
@@ -269,7 +279,8 @@ const HomeSection = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="
-                  p-3
+                  p-3.5
+                  sm:p-3
                   rounded-full
                   border
                   border-border
@@ -299,7 +310,9 @@ const HomeSection = () => {
           className="
             relative
             z-10
-            mt-8
+            mt-auto
+            pt-8
+            sm:pt-0
             sm:mt-10
             lg:mt-12
             w-full

@@ -75,7 +75,7 @@ const SpotlightCard = ({ children, className = "" }) => {
       onMouseMove={handleMouseMove}
       style={{ rotateX, rotateY, transformPerspective: 1100 }}
       className={`group relative rounded-[2rem] border border-black/5 dark:border-white/10
-      bg-white/90 dark:bg-neutral-950/75 backdrop-blur-md p-6 sm:p-8 overflow-hidden
+      bg-white/90 dark:bg-neutral-950/75 backdrop-blur-md p-5 sm:p-8 overflow-hidden
       shadow-sm hover:shadow-xl transition-shadow duration-500 ${className}`}
     >
       <motion.div
@@ -150,13 +150,13 @@ const AboutSection = () => {
   ];
 
   return (
-    <section id="about" className="pt-16 pb-20 relative overflow-hidden">
+    <section id="about" className="pt-14 pb-16 sm:pt-16 sm:pb-20 relative overflow-hidden">
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 bg-primary/5 blur-[110px] rounded-full opacity-60 dark:opacity-100" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 bg-primary/10 blur-[130px] rounded-full opacity-40 dark:opacity-100" />
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-12 relative z-10">
         {/* Heading */}
-        <div className="flex flex-col mb-12 items-start">
+        <div className="flex flex-col mb-9 sm:mb-12 items-start">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -177,7 +177,7 @@ const AboutSection = () => {
         </div>
 
         {/* Bento row 1: story + explorer panel */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -203,7 +203,7 @@ const AboutSection = () => {
                   MERN &amp; Next.js Full-Stack Developer
                 </h3>
 
-                <ul className="space-y-3 mb-8">
+                <ul className="space-y-2.5 sm:space-y-3 mb-7 sm:mb-8">
                   {bullets.map((b, i) => (
                     <motion.li
                       key={b.title}
@@ -270,7 +270,7 @@ const AboutSection = () => {
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
-          className="relative mt-6 rounded-[2rem] border border-black/5 dark:border-white/10 bg-white/90 dark:bg-neutral-950/75 backdrop-blur-md p-6 sm:p-8 shadow-sm overflow-hidden"
+          className="relative mt-5 sm:mt-6 rounded-[2rem] border border-black/5 dark:border-white/10 bg-white/90 dark:bg-neutral-950/75 backdrop-blur-md p-5 sm:p-8 shadow-sm overflow-hidden"
         >
           <div className="mb-7 flex items-center gap-3">
             <span className="font-mono text-xs font-semibold uppercase tracking-[0.3em] text-muted-foreground">
@@ -313,7 +313,7 @@ const AboutSection = () => {
         </motion.div>
 
         {/* Bento row 2: education + certification */}
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="mt-5 sm:mt-6 grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
           <motion.div
             initial={{ opacity: 0, scale: 0.97 }}
             whileInView={{ opacity: 1, scale: 1 }}

@@ -5,10 +5,10 @@ import { Github, Linkedin, Mail } from "lucide-react";
 
 const Footer = () => {
   return (
-    <footer className="mt-20 border-t border-black/5 dark:border-white/5 bg-zinc-50 dark:bg-zinc-900/35 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-6 py-12">
+    <footer className="mt-14 sm:mt-20 border-t border-black/5 dark:border-white/5 bg-zinc-50 dark:bg-zinc-900/35 transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 py-10 sm:py-12">
         {/* Main Flex Container */}
-        <div className="flex flex-col lg:flex-row justify-between items-center gap-10">
+        <div className="flex flex-col lg:flex-row justify-between items-center gap-8 sm:gap-10">
           {/* Left Side: Status & Copyright */}
           <div className="flex flex-col items-center lg:items-start gap-2 flex-1 order-3 lg:order-1">
             <div className="flex items-center gap-2">
