@@ -106,9 +106,6 @@ const HomeSection = () => {
         "
       />
 
-      {/* Three.js particle sphere + rings (neutral theme) */}
-      <ThreeHero />
-
       {/* Mouse lighting + readability vignette (text side stays clear) */}
       <Spotlight />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-background/80 via-background/30 to-background lg:bg-gradient-to-r lg:from-background lg:via-background/70 lg:via-45% lg:to-transparent lg:to-75%" />
@@ -141,7 +138,7 @@ const HomeSection = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mx-auto mt-[22svh] w-full max-w-2xl [@media(max-height:780px)_and_(max-width:639px)]:mt-[20svh] [@media(min-height:900px)_and_(max-width:639px)]:mt-[27svh] sm:mt-0 lg:mx-0 lg:max-w-[42rem]"
+          className="relative z-10 mx-auto w-full max-w-2xl sm:mt-0 lg:mx-0 lg:max-w-[42rem]"
         >
           {/* Availability badge */}
           <div className="mb-[2.5svh] flex justify-center sm:mb-5 lg:justify-start">
@@ -295,6 +292,11 @@ const HomeSection = () => {
             </div>
           </div>
         </motion.div>
+
+        {/* Solar system: below the text on mobile/tablet, right half on desktop */}
+        <div className="relative z-0 mx-auto mt-2 h-[300px] w-full max-w-xl sm:h-[400px] lg:absolute lg:right-0 lg:top-1/2 lg:mt-0 lg:h-[600px] lg:w-[52%] lg:max-w-none lg:-translate-y-[56%]">
+          <ThreeHero />
+        </div>
 
         {/* ================================================================
             TECHNOLOGY MARQUEE
