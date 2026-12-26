@@ -11,9 +11,6 @@ import {
 } from "framer-motion";
 import dynamic from "next/dynamic";
 
-const ThreeAbout = dynamic(() => import("@/components/ThreeAbout"), {
-  ssr: false,
-});
 const ThreeWave = dynamic(() => import("@/components/ThreeWave"), {
   ssr: false,
 });
@@ -30,8 +27,8 @@ import {
   Gauge,
   Sparkles,
   User,
-  Orbit,
 } from "lucide-react";
+import AboutExplorer from "@/components/AboutExplorer";
 
 // --- Smooth Counter Component ---
 const ScrollCounter = ({ value, suffix = "" }) => {
@@ -179,7 +176,7 @@ const AboutSection = () => {
           </motion.h2>
         </div>
 
-        {/* Bento row 1: story + Three.js panel */}
+        {/* Bento row 1: story + explorer panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -256,7 +253,7 @@ const AboutSection = () => {
             </SpotlightCard>
           </motion.div>
 
-          {/* Three.js journey panel — its own area, never over text */}
+          {/* Useful explorer panel — services, skills, journey (tap to explore) */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -264,33 +261,7 @@ const AboutSection = () => {
             transition={{ delay: 0.08 }}
             className="lg:col-span-5"
           >
-            <div className="relative h-full min-h-[26rem] lg:min-h-full overflow-hidden rounded-[2rem] border border-black/5 dark:border-white/10 bg-white/70 dark:bg-neutral-950/70 backdrop-blur-md shadow-sm">
-              <ThreeAbout />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/60 via-transparent to-background/70"
-              />
-              <span className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-border bg-background/70 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground backdrop-blur-md">
-                <Orbit size={12} />
-                Journey Helix · Three.js
-              </span>
-              <span className="animate-float-slow absolute right-5 top-16 hidden sm:inline-flex rounded-full border border-border bg-background/70 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground backdrop-blur-md">
-                2015 → Now
-              </span>
-              <div className="absolute inset-x-5 bottom-5 flex flex-wrap items-center gap-2">
-                {["Design", "Code", "Deploy"].map((word) => (
-                  <span
-                    key={word}
-                    className="rounded-full border border-border bg-background/75 px-3.5 py-1.5 text-xs font-bold tracking-wide text-foreground backdrop-blur-md"
-                  >
-                    {word}
-                  </span>
-                ))}
-                <span className="ml-auto hidden sm:block font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground/80">
-                  Move mouse · Tilt
-                </span>
-              </div>
-            </div>
+            <AboutExplorer />
           </motion.div>
         </div>
 
