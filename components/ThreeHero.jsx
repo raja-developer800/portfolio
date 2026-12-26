@@ -186,7 +186,17 @@ export default function ThreeHero({ className = "" }) {
       // upper-right on tablet, top-centre small + faint on mobile.
       if (w > 1024) { group.position.x = 4.15; baseY = 0.35; baseScale = 0.78; }
       else if (w >= 640) { group.position.x = 3.3; baseY = 1.9; baseScale = 0.5; }
-      else { group.position.x = 0; baseY = 3.35; baseScale = 0.42; }
+      else {
+        // Mobile: the canvas itself starts below the fixed navbar
+        // (see wrapper below), and the globe is sized/placed by
+        // viewport height so its top clears the navbar and its
+        // bottom clears the availability badge on short, regular
+        // and tall phones alike.
+        group.position.x = 0;
+        if (h <= 700) { baseY = 3.55; baseScale = 0.27; }
+        else if (h <= 800) { baseY = 3.42; baseScale = 0.34; }
+        else { baseY = 3.28; baseScale = 0.4; }
+      }
       group.position.y = baseY;
       group.scale.setScalar(baseScale);
     };
@@ -281,7 +291,7 @@ export default function ThreeHero({ className = "" }) {
   }, []);
 
   return (
-    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 z-0 ${className}`}>
+    <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 bottom-0 top-[88px] z-0 overflow-hidden sm:inset-0 ${className}`}>
       <div
         ref={mountRef}
         className="three-hero-mask absolute inset-0 opacity-45 dark:opacity-65 lg:opacity-75 lg:dark:opacity-90"

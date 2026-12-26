@@ -78,8 +78,8 @@ const HomeSection = () => {
         sm:justify-center
         overflow-hidden
         min-h-[100svh]
-        pt-20
-        pb-6
+        pt-[88px]
+        pb-4
         sm:pt-24
         sm:pb-10
         lg:pt-20
@@ -141,10 +141,10 @@ const HomeSection = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mx-auto mt-[clamp(5rem,13svh,9rem)] w-full max-w-2xl sm:mt-0 lg:mx-0 lg:max-w-[42rem]"
+          className="mx-auto mt-[22svh] w-full max-w-2xl [@media(max-height:780px)_and_(max-width:639px)]:mt-[20svh] [@media(min-height:900px)_and_(max-width:639px)]:mt-[27svh] sm:mt-0 lg:mx-0 lg:max-w-[42rem]"
         >
           {/* Availability badge */}
-          <div className="mb-6 flex justify-center sm:mb-5 lg:justify-start">
+          <div className="mb-[2.5svh] flex justify-center sm:mb-5 lg:justify-start">
             <span className="inline-flex items-center gap-2.5 rounded-full border border-border bg-background/70 px-4 py-2 font-mono sm:py-1.5 text-[11px] uppercase tracking-[0.22em] text-muted-foreground backdrop-blur-md">
               <span className="ping-dot h-2 w-2 rounded-full bg-foreground" />
               Available for projects
@@ -155,7 +155,7 @@ const HomeSection = () => {
 
           <h1
             className="
-              text-[2.45rem] min-[380px]:text-[2.65rem]
+              text-[clamp(2.35rem,5.6svh,3rem)] [@media(max-height:780px)_and_(max-width:639px)]:text-[2.25rem]
               sm:text-4xl
               md:text-5xl
               lg:text-6xl
@@ -173,7 +173,7 @@ const HomeSection = () => {
           </h1>
 
           {/* Typing roles */}
-          <p className="mt-6 font-mono text-[15px] tracking-wide text-muted-foreground sm:mt-4 sm:text-base md:text-lg">
+          <p className="mt-[2.5svh] font-mono text-[15px] tracking-wide text-muted-foreground sm:mt-4 sm:text-base md:text-lg">
             I build{" "}
             <TypingText
               words={[
@@ -198,12 +198,13 @@ const HomeSection = () => {
               text-[15px]
               sm:text-sm
               md:text-lg
-              mt-5
+              mt-[2svh]
               sm:mt-5
-              mb-8
+              mb-[3svh]
               sm:mb-6
               md:mb-8
-              leading-7
+              leading-[clamp(1.5rem,3.5svh,1.9rem)]
+              [@media(max-height:780px)_and_(max-width:639px)]:leading-[1.55rem]
               sm:leading-relaxed
               px-1
               sm:px-0
@@ -216,12 +217,13 @@ const HomeSection = () => {
 
           {/* Buttons */}
 
-          <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-5 sm:gap-4">
+          <div className="flex flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4">
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="
-                w-full
+                flex-1
+                sm:flex-none
                 sm:w-auto
                 bg-primary
                 text-primary-foreground
@@ -252,15 +254,14 @@ const HomeSection = () => {
 
             {/* Social Links */}
 
-            <div className="flex items-center gap-4">
+            <div className="flex shrink-0 items-center gap-3 sm:gap-4">
               <motion.a
                 whileHover={{ y: -3 }}
                 href="https://github.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="
-                  p-3.5
-                  sm:p-3
+                  p-3
                   rounded-full
                   border
                   border-border
@@ -279,8 +280,7 @@ const HomeSection = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="
-                  p-3.5
-                  sm:p-3
+                  p-3
                   rounded-full
                   border
                   border-border
@@ -311,7 +311,7 @@ const HomeSection = () => {
             relative
             z-10
             mt-auto
-            pt-8
+            pt-[3svh]
             sm:pt-0
             sm:mt-10
             lg:mt-12
