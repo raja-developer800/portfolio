@@ -77,7 +77,11 @@ const RINGS = [
   { id: "ai", label: "AI TOOLS", radius: 4.26, period: 70 },
 ];
 
-const TILT = THREE.MathUtils.degToRad(67); // rings read as ellipses (~23° from flat)
+const TILT = THREE.MathUtils.degToRad(67); // desktop: rings read as ellipses (~23° from flat)
+const TILT_MOBILE = THREE.MathUtils.degToRad(48); // mobile: rounder ellipses, never flat-squished
+// Mobile rings sit closer together so the whole system fits the phone
+// width with margins while nodes stay readable.
+const MOBILE_RADII = [1.35, 2.15, 2.95, 3.75];
 const LINE_POINTS = 33;
 const PARTICLES_PER_NODE = 3;
 
@@ -153,7 +157,7 @@ function makeBadgeTexture(tech, { dark, brand, showLabel }) {
   return texture;
 }
 
-function makeTextTexture(text, { dark, size = 44, weight = 600, spacing = 6 }) {
+function makeTextTexture(text, { dark, size = 44, weight = 600, spacing = 6, pill = false }) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   ctx.font = `${weight} ${size}px Geist, system-ui, sans-serif`;
@@ -164,6 +168,16 @@ function makeTextTexture(text, { dark, size = 44, weight = 600, spacing = 6 }) {
   c2.font = `${weight} ${size}px Geist, system-ui, sans-serif`;
   c2.textAlign = "center";
   c2.textBaseline = "middle";
+  if (pill) {
+    const r = canvas.height / 2 - 2;
+    c2.beginPath();
+    c2.roundRect(2, 2, width - 4, canvas.height - 4, r);
+    c2.fillStyle = dark ? "rgba(9,9,11,0.82)" : "rgba(255,255,255,0.85)";
+    c2.fill();
+    c2.lineWidth = 2;
+    c2.strokeStyle = dark ? "rgba(255,255,255,0.35)" : "rgba(0,0,0,0.2)";
+    c2.stroke();
+  }
   c2.fillStyle = dark ? "rgba(255,255,255,0.95)" : "rgba(24,24,27,0.92)";
   try {
     c2.letterSpacing = `${spacing}px`;
@@ -202,6 +216,16 @@ function pulse(t, centre, width) {
 
 function Scene({ dark, showLabels, reducedMotion, hovered, setHovered, tooltipRef }) {
   const { viewport, size } = useThree();
+  const compact = !showLabels; // phone: logos only, rounder + tighter system
+  const tilt = compact ? TILT_MOBILE : TILT;
+  const rings = useMemo(
+    () =>
+      RINGS.map((ring, i) => ({
+        ...ring,
+        radius: compact ? MOBILE_RADII[i] : ring.radius,
+      })),
+    [compact],
+  );
 
   const nodes = useMemo(
     () =>
@@ -212,12 +236,12 @@ function Scene({ dark, showLabels, reducedMotion, hovered, setHovered, tooltipRe
         return {
           tech,
           ringIndex,
-          radius: RINGS[ringIndex].radius,
+          radius: rings[ringIndex].radius,
           baseAngle:
             (indexInRing / ringTechs.length) * Math.PI * 2 + ringIndex * 0.55,
         };
       }),
-    [],
+    [rings],
   );
 
   const textures = useMemo(
@@ -242,7 +266,7 @@ function Scene({ dark, showLabels, reducedMotion, hovered, setHovered, tooltipRe
     [dark],
   );
   const coreLabel = useMemo(
-    () => makeTextTexture("YOUR PRODUCT", { dark, size: 46, weight: 700, spacing: 8 }),
+    () => makeTextTexture("YOUR PRODUCT", { dark, size: 46, weight: 700, spacing: 8, pill: true }),
     [dark],
   );
   const coreCode = useMemo(
@@ -290,8 +314,10 @@ function Scene({ dark, showLabels, reducedMotion, hovered, setHovered, tooltipRe
   const hoveredRef = useRef(hovered);
   hoveredRef.current = hovered;
 
-  const scale = Math.min(viewport.width / 10.0, viewport.height / 5.6);
-  const nodeScale = showLabels ? 0.86 : 1.08;
+  const scale = compact
+    ? Math.min(viewport.width / 8.8, viewport.height / 6.2)
+    : Math.min(viewport.width / 10.0, viewport.height / 5.6);
+  const nodeScale = compact ? 0.9 : 0.86;
 
   useFrame((threeState, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -338,8 +364,13 @@ function Scene({ dark, showLabels, reducedMotion, hovered, setHovered, tooltipRe
         const targetOpacity = dimmed ? 0.3 : 0.38 + depth * 0.62;
         sprite.material.opacity +=
           (targetOpacity - sprite.material.opacity) * Math.min(1, dt * 8);
+        const worldZ = Math.sin(angle) * node.radius * Math.sin(tilt);
+        const perspective = Math.pow((11 - worldZ) / 11, 0.85);
         const targetScale =
-          nodeScale * (0.84 + depth * 0.24) * (isHovered ? 1.22 : 1);
+          nodeScale *
+          (compact ? 0.92 + depth * 0.14 : 0.84 + depth * 0.24) *
+          perspective *
+          (isHovered ? 1.22 : 1);
         const next =
           sprite.scale.x +
           (targetScale - sprite.scale.x) * Math.min(1, dt * 8);
@@ -430,9 +461,12 @@ function Scene({ dark, showLabels, reducedMotion, hovered, setHovered, tooltipRe
         Math.sin(angle) * hoveredNode.radius,
         0,
       );
-      local.applyEuler(new THREE.Euler(TILT, 0, 0)).multiplyScalar(scale);
+      local.applyEuler(new THREE.Euler(tilt, 0, 0)).multiplyScalar(scale);
       local.project(camera);
-      const px = ((local.x + 1) / 2) * size.width;
+      const px = Math.min(
+        Math.max(((local.x + 1) / 2) * size.width, 76),
+        size.width - 76,
+      );
       const py = ((1 - local.y) / 2) * size.height;
       tooltip.style.transform = `translate(-50%, -130%) translate(${px}px, ${py}px)`;
       tooltip.style.opacity = "1";
@@ -460,8 +494,8 @@ function Scene({ dark, showLabels, reducedMotion, hovered, setHovered, tooltipRe
       </points>
 
       {/* tilted orbital plane */}
-      <group rotation={[TILT, 0, 0]}>
-        {RINGS.map((ring, i) => {
+      <group rotation={[tilt, 0, 0]}>
+        {rings.map((ring, i) => {
           const points = [];
           for (let k = 0; k <= 128; k++) {
             const a = (k / 128) * Math.PI * 2;
@@ -490,7 +524,8 @@ function Scene({ dark, showLabels, reducedMotion, hovered, setHovered, tooltipRe
                   depthWrite={false}
                 />
               </line>
-              {/* small ring name sitting on the ring line */}
+              {/* small ring name on the ring line (mobile uses the HTML legend) */}
+              {!compact && (
               <sprite
                 position={[
                   Math.cos(nameAngle) * ring.radius,
@@ -507,6 +542,7 @@ function Scene({ dark, showLabels, reducedMotion, hovered, setHovered, tooltipRe
                   depthWrite={false}
                 />
               </sprite>
+              )}
             </group>
           );
         })}
@@ -631,15 +667,19 @@ function Scene({ dark, showLabels, reducedMotion, hovered, setHovered, tooltipRe
           />
         </mesh>
         <sprite scale={[0.72, 0.72 / coreCode.aspect, 1]} renderOrder={7}>
-          <spriteMaterial map={coreCode.texture} transparent depthWrite={false} />
+          <spriteMaterial map={coreCode.texture} transparent depthWrite={false} depthTest={false} />
         </sprite>
       </group>
       <sprite
-        position={[0, -1.18, 0]}
-        scale={[1.35, 1.35 / coreLabel.aspect, 1]}
-        renderOrder={7}
+        position={[0, compact ? -1.5 : -1.18, 0]}
+        scale={[
+          compact ? 1.5 : 1.35,
+          (compact ? 1.5 : 1.35) / coreLabel.aspect,
+          1,
+        ]}
+        renderOrder={8}
       >
-        <spriteMaterial map={coreLabel.texture} transparent depthWrite={false} />
+        <spriteMaterial map={coreLabel.texture} transparent depthWrite={false} depthTest={false} />
       </sprite>
       <pointLight intensity={dark ? 14 : 5} distance={9} decay={1.6} />
       <ambientLight intensity={dark ? 0.7 : 1.1} />

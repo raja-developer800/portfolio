@@ -294,9 +294,20 @@ const HomeSection = () => {
         </motion.div>
 
         {/* Solar system: below the text on mobile/tablet, right half on desktop */}
-        <div className="relative z-0 mx-auto mt-2 h-[300px] w-full max-w-xl sm:h-[400px] lg:absolute lg:right-0 lg:top-1/2 lg:mt-0 lg:h-[600px] lg:w-[52%] lg:max-w-none lg:-translate-y-[56%]">
+        <div className="relative z-0 mx-auto mt-2 h-[315px] w-full max-w-xl sm:h-[400px] lg:absolute lg:right-0 lg:top-1/2 lg:mt-0 lg:h-[600px] lg:w-[52%] lg:max-w-none lg:-translate-y-[56%]">
           <ThreeHero />
         </div>
+
+        {/* Ring legend — mobile only (in-canvas ring names would collide) */}
+        <p className="relative z-10 mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground sm:hidden">
+          <span>Frontend</span>
+          <span aria-hidden="true">·</span>
+          <span>Backend &amp; Data</span>
+          <span aria-hidden="true">·</span>
+          <span>Deploy</span>
+          <span aria-hidden="true">·</span>
+          <span>AI Tools</span>
+        </p>
 
         {/* ================================================================
             TECHNOLOGY MARQUEE
