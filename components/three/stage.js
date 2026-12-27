@@ -91,6 +91,7 @@ export function createStage(host, { fit, onFrame, onTheme }) {
   return {
     scene,
     camera,
+    renderer,
     place,
     pixelRatio: renderer?.getPixelRatio() ?? 1,
     begin() {
@@ -115,6 +116,7 @@ export function createStage(host, { fit, onFrame, onTheme }) {
         object.geometry?.dispose();
         object.material?.dispose();
         object.material?.uniforms?.uMap?.value?.dispose();
+        object.material?.map?.dispose();
       });
       renderer?.dispose();
       renderer?.domElement.remove();
@@ -135,11 +137,14 @@ export function makeRing(radius) {
   );
 }
 
-/** A curved tube from a to b that blends two colours, with light pulses along it. */
-export function makeBeam(a, b, { lift = 0.22, radius = 0.035, speed = 0.55 } = {}) {
+const arc = (a, b, lift) => {
   const middle = a.clone().add(b).multiplyScalar(0.5);
   middle.y += a.distanceTo(b) * lift;
-  const curve = new THREE.QuadraticBezierCurve3(a, middle, b);
+  return new THREE.QuadraticBezierCurve3(a, middle, b);
+};
+
+/** A thin line of light inside a soft glow, with pulses running along it. */
+export function makeBeam(a, b, { lift = 0.22, radius = 0.035, speed = 0.55, curve = arc(a, b, lift) } = {}) {
   const material = new THREE.ShaderMaterial({
     transparent: true,
     depthTest: false,
@@ -154,24 +159,63 @@ export function makeBeam(a, b, { lift = 0.22, radius = 0.035, speed = 0.55 } = {
     },
     vertexShader: `
       varying float vAlong;
+      varying vec3 vNormalView, vToEye;
       void main() {
         vAlong = uv.x;
+        vNormalView = normalMatrix * normal;
+        vToEye = -(modelViewMatrix * vec4(position, 1.0)).xyz;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: `
       uniform vec3 uFrom, uTo;
       uniform float uReveal, uTime, uAlpha, uSpeed;
       varying float vAlong;
+      varying vec3 vNormalView, vToEye;
       void main() {
         if (vAlong > uReveal) discard;
         float behind = fract(uTime * uSpeed - vAlong);
-        float pulse = exp(-behind * 7.0);
-        float alpha = (0.5 + 0.5 * pulse) * uAlpha;
+        // Bright head with a long tail and a short, soft front.
+        float pulse = max(exp(-behind * 6.0), exp(-(1.0 - behind) * 45.0));
+        // 0 in the middle of the tube, 1 at its outline.
+        float facing = clamp(dot(normalize(vNormalView), normalize(vToEye)), 0.0, 1.0);
+        float across = sqrt(1.0 - facing * facing);
+        float core = 1.0 - smoothstep(0.18, 0.32, across);
+        float glow = pow(1.0 - across, 2.0);
+        float alpha = clamp(core * (0.6 + 0.4 * pulse) + glow * (0.14 + 0.6 * pulse), 0.0, 1.0) * uAlpha;
         gl_FragColor = vec4(mix(uFrom, uTo, vAlong), alpha);
         #include <colorspace_fragment>
       }`,
   });
-  return new THREE.Mesh(new THREE.TubeGeometry(curve, 56, radius, 8), material);
+  return new THREE.Mesh(new THREE.TubeGeometry(curve, 72, radius * 5, 16), material);
+}
+
+/** A round spot of light that marks where beams meet. */
+export function makeGlow(size) {
+  return new THREE.Mesh(
+    new THREE.PlaneGeometry(size, size),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: { uLight: { value: new THREE.Color() }, uPower: { value: 1 } },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }`,
+      fragmentShader: `
+        uniform vec3 uLight;
+        uniform float uPower;
+        varying vec2 vUv;
+        void main() {
+          float r = length(vUv - 0.5) * 2.0;
+          float alpha = smoothstep(0.2, 0.1, r) + pow(max(1.0 - r, 0.0), 3.0) * 0.9;
+          gl_FragColor = vec4(uLight, min(alpha, 1.0) * uPower);
+          #include <colorspace_fragment>
+        }`,
+    }),
+  );
 }
 
 export function removeBeams(group) {

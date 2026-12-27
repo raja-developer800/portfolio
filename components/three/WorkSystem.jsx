@@ -47,7 +47,6 @@ export default function WorkSystem() {
               type="button"
               data-node={item.id}
               data-on={i <= step}
-              data-tone={item.tone}
               aria-pressed={i === step}
               onClick={() => setStep(i)}
               className="node"
@@ -59,18 +58,18 @@ export default function WorkSystem() {
         })}
       </div>
 
-      <div data-tone={current.tone} className="lg:col-span-5">
+      <div className="lg:col-span-5">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Way of working">
           <ChoiceButton selected={mode === "hand"} onClick={() => setMode("hand")}>
             By hand
           </ChoiceButton>
-          <ChoiceButton tone="violet" selected={mode === "ai"} onClick={() => setMode("ai")}>
+          <ChoiceButton selected={mode === "ai"} onClick={() => setMode("ai")}>
             With AI tools
           </ChoiceButton>
         </div>
 
         <div className="mt-6 min-h-56" aria-live="polite">
-          <h3 className="text-2xl font-semibold text-tone">
+          <h3 className="text-2xl font-semibold text-foreground">
             {step + 1}. {current.name}
           </h3>
           <p className="mt-3 text-base leading-relaxed text-foreground">
@@ -84,14 +83,13 @@ export default function WorkSystem() {
         <div className="flex gap-2">
           <ChoiceButton
             selected={false}
-            tone={current.tone}
             disabled={step === 0}
             className="disabled:cursor-default disabled:opacity-40"
             onClick={() => setStep(step - 1)}
           >
             Back
           </ChoiceButton>
-          <ChoiceButton tone={current.tone} selected={false} onClick={() => setStep(step === last ? 0 : step + 1)}>
+          <ChoiceButton selected={false} onClick={() => setStep(step === last ? 0 : step + 1)}>
             {step === last ? "Start again" : `Next: ${WORK_STEPS[step + 1].name}`}
           </ChoiceButton>
         </div>

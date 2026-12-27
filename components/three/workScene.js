@@ -35,21 +35,18 @@ export function mount(host) {
   let state = { step: 0, mode: "hand" };
   const reveal = beams.map(() => 0);
   const assist = beams.map(() => 0);
-  const color = new THREE.Color();
-  const target = new THREE.Color();
   const world = new THREE.Vector3();
 
   const paint = () => {
-    const colors = [...WORK_STEPS.map((step) => cssColor(`--${step.tone}`)), cssColor("--coral")];
-    const violet = cssColor("--violet");
-    rings.forEach((ring, i) => ring.material.color.copy(colors[i]));
-    beams.forEach((beam, i) => {
-      beam.material.uniforms.uFrom.value.copy(colors[i]);
-      beam.material.uniforms.uTo.value.copy(colors[i + 1]);
-      helpers[i].material.uniforms.uFrom.value.copy(violet);
-      helpers[i].material.uniforms.uTo.value.copy(violet);
+    const light = cssColor("--foreground");
+    const line = cssColor("--scene-line");
+    rings.forEach((ring, i) => ring.material.color.copy(i === state.step ? light : line));
+    [...beams, ...helpers].forEach((beam) => {
+      beam.material.uniforms.uFrom.value.copy(light);
+      beam.material.uniforms.uTo.value.copy(light);
     });
-    target.copy(colors[state.step]);
+    sun.material.color.copy(light);
+    halo.material.color.copy(light);
   };
 
   const move = (list, i, wanted, delta, still) => {
@@ -65,9 +62,6 @@ export function mount(host) {
         : { halfWidth: 6.5, halfHeight: 5, elevation: 46, lookZ: 0.7 },
     onTheme: paint,
     onFrame: ({ time, delta, pointer, still }) => {
-      color.lerp(target, still ? 1 : 0.08);
-      sun.material.color.copy(color);
-      halo.material.color.copy(color);
       halo.rotation.y = time * 0.3;
 
       // The site at the centre grows as more steps are finished.
@@ -90,7 +84,7 @@ export function mount(host) {
         });
       });
       rings.forEach((ring, i) => {
-        ring.material.opacity = i === state.step ? 1 : 0.4;
+        ring.material.opacity = i === state.step ? 1 : 0.55;
       });
 
       const sway = still ? 0 : Math.sin(time * 0.22) * 0.08 + pointer.x * 0.06;
@@ -104,7 +98,6 @@ export function mount(host) {
   });
   stage.scene.add(system);
   stage.begin();
-  color.copy(target);
 
   return {
     update(next) {

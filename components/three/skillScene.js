@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { GROUP_TONE, SKILLS, SKILL_BY_ID } from "@/data/portfolio";
-import { createStage, cssColor, makeBeam, makeRing, nodesIn, removeBeams } from "./stage";
+import { SKILLS } from "@/data/portfolio";
+import { createStage, cssColor, makeBeam, makeGlow, makeRing, nodesIn, removeBeams } from "./stage";
 
 const RADII = [2.2, 3.9, 5.6];
 // Start angles chosen so no icon or label covers another, on phones and desktops.
@@ -33,23 +33,23 @@ export function mount(host) {
     new THREE.SphereGeometry(0.5, 32, 20),
     new THREE.MeshBasicMaterial(),
   );
-  system.add(...rings, core, heart, beams);
+  const aura = makeGlow(4.6);
+  system.add(...rings, core, heart, aura, beams);
 
   let age = 0;
   let path = [];
-  let coreTone = "coral";
   const world = new THREE.Vector3();
 
   const paint = () => {
     const line = cssColor("--scene-line");
     rings.forEach((ring) => ring.material.color.copy(line));
-    const coreColor = cssColor(`--${coreTone}`);
-    core.material.color.copy(coreColor);
-    heart.material.color.copy(coreColor);
-    const colors = [...path.map((id) => cssColor(`--${GROUP_TONE[SKILL_BY_ID[id].group]}`)), coreColor];
-    beams.children.forEach((beam, i) => {
-      beam.material.uniforms.uFrom.value.copy(colors[i]);
-      beam.material.uniforms.uTo.value.copy(colors[i + 1]);
+    const light = cssColor("--foreground");
+    core.material.color.copy(light);
+    heart.material.color.copy(light);
+    aura.material.uniforms.uLight.value.copy(light);
+    beams.children.forEach((beam) => {
+      beam.material.uniforms.uFrom.value.copy(light);
+      beam.material.uniforms.uTo.value.copy(light);
     });
   };
 
@@ -64,6 +64,8 @@ export function mount(host) {
       // A gentle sway, not a full spin: labels never collide or run away.
       const sway = still ? 0 : Math.sin(time * 0.25) * 0.1 + pointer.x * 0.07;
       system.rotation.y += (sway - system.rotation.y) * 0.06;
+      aura.quaternion.copy(system.quaternion).invert().multiply(stage.camera.quaternion);
+      aura.material.uniforms.uPower.value = still ? 0.5 : 0.5 + Math.sin(time * 2.2) * 0.15;
       core.rotation.y = time * 0.35;
       heart.scale.setScalar(1 + (still ? 0 : Math.sin(time * 2.2) * 0.06));
       beams.children.forEach((beam, i) => {
@@ -87,7 +89,6 @@ export function mount(host) {
     update(next) {
       age = 0;
       path = next.path;
-      coreTone = next.tone;
       removeBeams(beams);
       const stops = [...path.map((id) => positions.get(id)), CORE];
       for (let i = 0; i < stops.length - 1; i++) beams.add(makeBeam(stops[i], stops[i + 1]));

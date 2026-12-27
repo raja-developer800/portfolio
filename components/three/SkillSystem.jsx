@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { GROUP_TONE, PROJECTS, SKILLS, SKILL_BY_ID } from "@/data/portfolio";
+import { PROJECTS, SKILLS, SKILL_BY_ID } from "@/data/portfolio";
 import ChoiceButton from "@/components/ChoiceButton";
 import SkillIcon from "@/components/SkillIcon";
 import { useScene } from "./useScene";
@@ -15,11 +15,10 @@ export default function SkillSystem() {
 
   const project = PROJECTS.find((item) => item.id === projectId);
   const skill = skillId ? SKILL_BY_ID[skillId] : null;
-  const tone = skill ? GROUP_TONE[skill.group] : project.tone;
 
   const state = useMemo(
-    () => ({ path: skillId ? [skillId] : project.stack, tone }),
-    [skillId, project, tone],
+    () => ({ path: skillId ? [skillId] : project.stack }),
+    [skillId, project],
   );
   const hostRef = useScene(loadScene, state);
 
@@ -60,7 +59,6 @@ export default function SkillSystem() {
               type="button"
               data-node={item.id}
               data-on={on}
-              data-tone={GROUP_TONE[item.group]}
               aria-pressed={skillId === item.id}
               aria-label={item.name}
               onClick={() => {
@@ -80,10 +78,10 @@ export default function SkillSystem() {
         })}
       </div>
 
-      <div data-tone={tone} className="mt-2 min-h-36 sm:min-h-28">
+      <div className="mt-2 min-h-36 sm:min-h-28">
         {skill ? (
           <>
-            <p className="text-lg font-semibold text-tone">{skill.name}</p>
+            <p className="text-lg font-semibold text-foreground">{skill.name}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               {skill.use}
               {usedIn.length > 0 && ` Used in ${usedIn.map((item) => item.title).join(", ")}.`}
@@ -91,7 +89,7 @@ export default function SkillSystem() {
           </>
         ) : (
           <>
-            <p className="text-lg font-semibold text-tone">{project.title}</p>
+            <p className="text-lg font-semibold text-foreground">{project.title}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               {project.stack.map((id) => SKILL_BY_ID[id].name).join(" → ")}
             </p>
@@ -106,7 +104,6 @@ export default function SkillSystem() {
         {PROJECTS.map((item) => (
           <ChoiceButton
             key={item.id}
-            tone={item.tone}
             selected={!skillId && projectId === item.id}
             onClick={() => showProject(item.id)}
           >

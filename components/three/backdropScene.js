@@ -1,9 +1,7 @@
 import * as THREE from "three";
 import { cssColor } from "./stage";
 
-const TONES = ["coral", "amber", "green", "cyan", "violet", "pink"];
-
-/** Wide bands of coloured light behind the whole page. They drift and follow the scroll. */
+/** Wide bands of soft light behind the whole page. They drift and follow the scroll. */
 export function mount(host) {
   let renderer;
   try {
@@ -22,7 +20,7 @@ export function mount(host) {
     uAspect: { value: 1 },
     uStrength: { value: 0.3 },
     uBase: { value: new THREE.Color() },
-    uTones: { value: TONES.map(() => new THREE.Color()) },
+    uLight: { value: new THREE.Color() },
   };
   const scene = new THREE.Scene();
   const camera = new THREE.Camera();
@@ -35,21 +33,21 @@ export function mount(host) {
       fragmentShader: `
         uniform float uTime, uScroll, uAspect, uStrength;
         uniform vec3 uBase;
-        uniform vec3 uTones[6];
+        uniform vec3 uLight;
         varying vec2 vUv;
         void main() {
           vec2 p = vec2((vUv.x - 0.5) * uAspect, vUv.y - 0.5);
           vec3 color = uBase;
-          for (int i = 0; i < 6; i++) {
+          for (int i = 0; i < 3; i++) {
             float n = float(i);
-            float lane = fract(n / 6.0 + uScroll) * 2.2 - 1.1;
+            float lane = fract(n / 3.0 + uScroll + 0.12) * 2.2 - 1.1;
             float bend = 0.16 * sin(p.x * 1.7 + uTime * 0.16 + n * 1.9)
                        + 0.07 * sin(p.x * 3.9 - uTime * 0.23 + n);
             float d = p.y + p.x * 0.32 - lane - bend;
             float band = exp(-d * d * 26.0);
             float pulse = 0.65 + 0.35 * sin(p.x * 2.4 - uTime * 0.7 + n * 2.1);
             float ends = smoothstep(1.1, 0.75, abs(lane));
-            color = mix(color, uTones[i], band * pulse * ends * uStrength);
+            color = mix(color, uLight, band * pulse * ends * uStrength);
           }
           gl_FragColor = vec4(color, 1.0);
           #include <colorspace_fragment>
@@ -61,8 +59,8 @@ export function mount(host) {
 
   const paint = () => {
     uniforms.uBase.value.copy(cssColor("--background"));
-    uniforms.uTones.value.forEach((tone, i) => tone.copy(cssColor(`--${TONES[i]}`)));
-    uniforms.uStrength.value = document.documentElement.classList.contains("dark") ? 0.15 : 0.17;
+    uniforms.uLight.value.copy(cssColor("--foreground"));
+    uniforms.uStrength.value = document.documentElement.classList.contains("dark") ? 0.013 : 0.06;
   };
   const resize = () => {
     renderer.setSize(host.clientWidth, host.clientHeight, false);

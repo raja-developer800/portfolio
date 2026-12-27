@@ -28,7 +28,7 @@ export default function HomeSection() {
               smooth
               duration={500}
               offset={-70}
-              className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full bg-primary px-6 font-semibold text-primary-foreground transition-opacity hover:opacity-85"
+              className="inline-flex min-h-12 cursor-pointer items-center gap-2 pill rounded-full bg-primary px-6 font-semibold text-primary-foreground transition-opacity hover:opacity-85"
             >
               View my work <ArrowRight size={18} aria-hidden="true" />
             </Link>

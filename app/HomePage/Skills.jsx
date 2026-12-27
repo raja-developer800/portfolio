@@ -1,7 +1,7 @@
 import SectionHeading from "@/components/SectionHeading";
 import SkillIcon from "@/components/SkillIcon";
 import RequestWave from "@/components/three/RequestWave";
-import { GROUP_TONE, SKILLS, SKILL_GROUPS } from "@/data/portfolio";
+import { SKILLS, SKILL_GROUPS } from "@/data/portfolio";
 
 export default function Skills() {
   return (
@@ -17,14 +17,13 @@ export default function Skills() {
           {SKILL_GROUPS.map((group) => (
             <div
               key={group}
-              data-tone={GROUP_TONE[group]}
-              className="rounded-3xl bg-card/85 p-6 sm:p-8"
+              className="rounded-3xl border border-border bg-card/85 p-6 sm:p-8"
             >
-              <h3 className="text-xl font-semibold text-tone">{group}</h3>
+              <h3 className="text-xl font-semibold text-foreground">{group}</h3>
               <ul className="mt-5 space-y-5">
                 {SKILLS.filter((skill) => skill.group === group).map((skill) => (
                   <li key={skill.id} className="flex gap-4">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tone text-background">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-border bg-accent text-foreground">
                       <SkillIcon id={skill.id} size={22} />
                     </span>
                     <div>

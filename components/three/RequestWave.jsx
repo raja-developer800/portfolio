@@ -66,7 +66,6 @@ export default function RequestWave() {
               type="button"
               data-node={item.id}
               data-on={used && position <= index}
-              data-tone={item.tone}
               disabled={!used}
               aria-pressed={item.id === stop}
               onClick={() => {
@@ -84,7 +83,7 @@ export default function RequestWave() {
 
       <div className="flex min-h-40 flex-col gap-4 sm:min-h-28 sm:flex-row sm:items-start sm:justify-between">
         <div className="max-w-2xl">
-          <p data-tone={current.tone} className="text-lg font-semibold text-tone">
+          <p className="text-lg font-semibold text-foreground">
             {index + 1} of {route.length}: {current.name}{" "}
             <span className="font-normal text-muted-foreground">({current.tech})</span>
           </p>

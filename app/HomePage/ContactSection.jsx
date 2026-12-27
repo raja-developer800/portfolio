@@ -18,7 +18,7 @@ export default function ContactSection() {
         </div>
         <a
           href={`mailto:${CONTACT.email}`}
-          className="absolute top-1/2 left-1/2 inline-flex min-h-14 -translate-x-1/2 -translate-y-1/2 items-center rounded-full bg-primary px-6 text-base font-semibold whitespace-nowrap text-primary-foreground transition-transform hover:scale-105 sm:px-8 sm:text-lg"
+          className="absolute top-1/2 left-1/2 inline-flex min-h-14 -translate-x-1/2 -translate-y-1/2 items-center pill rounded-full bg-primary px-6 text-base font-semibold whitespace-nowrap text-primary-foreground transition-transform hover:scale-105 sm:px-8 sm:text-lg"
         >
           {CONTACT.email}
         </a>
