@@ -8,8 +8,8 @@ export default function Home() {
   return (
     <main>
       <HomeSection />
-      <AboutSection />
       <ProjectsSection />
+      <AboutSection />
       <Skills />
       <ContactSection />
     </main>

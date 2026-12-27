@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { PROJECTS, SKILLS, SKILL_BY_ID } from "@/data/portfolio";
+import { GROUP_TONE, PROJECTS, SKILLS, SKILL_BY_ID } from "@/data/portfolio";
 import ChoiceButton from "@/components/ChoiceButton";
 import SkillIcon from "@/components/SkillIcon";
 import { useScene } from "./useScene";
 
 const loadScene = () => import("./skillScene");
-export const SHOW_PROJECT = "portfolio:show-project";
 
 export default function SkillSystem() {
   const [projectId, setProjectId] = useState(PROJECTS[0].id);
@@ -16,11 +15,11 @@ export default function SkillSystem() {
 
   const project = PROJECTS.find((item) => item.id === projectId);
   const skill = skillId ? SKILL_BY_ID[skillId] : null;
-  const isAi = skill?.group === "AI tools";
+  const tone = skill ? GROUP_TONE[skill.group] : project.tone;
 
   const state = useMemo(
-    () => ({ path: skillId ? [skillId] : project.stack, tone: isAi ? "ai" : "hand" }),
-    [skillId, project, isAi],
+    () => ({ path: skillId ? [skillId] : project.stack, tone }),
+    [skillId, project, tone],
   );
   const hostRef = useScene(loadScene, state);
 
@@ -42,22 +41,15 @@ export default function SkillSystem() {
     setProjectId(id);
   };
 
-  // "Show in 3D" on a project card.
-  useEffect(() => {
-    const onShow = (event) => showProject(event.detail);
-    window.addEventListener(SHOW_PROJECT, onShow);
-    return () => window.removeEventListener(SHOW_PROJECT, onShow);
-  }, []);
-
   const usedIn = skill && PROJECTS.filter((item) => item.stack.includes(skill.id));
 
   return (
-    <div id="skill-system">
+    <div>
       <div
         ref={hostRef}
         role="group"
         aria-label="My skills as a solar system. Choose a skill to see what I use it for."
-        className="scene h-[23rem] sm:h-[27rem] lg:h-[29rem]"
+        className="scene h-[23rem] sm:h-[33rem]"
       >
         {SKILLS.map((item) => {
           const order = state.path.indexOf(item.id);
@@ -68,7 +60,7 @@ export default function SkillSystem() {
               type="button"
               data-node={item.id}
               data-on={on}
-              data-tone={item.group === "AI tools" ? "ai" : "hand"}
+              data-tone={GROUP_TONE[item.group]}
               aria-pressed={skillId === item.id}
               aria-label={item.name}
               onClick={() => {
@@ -88,10 +80,10 @@ export default function SkillSystem() {
         })}
       </div>
 
-      <div className="mt-2 min-h-32 sm:min-h-28">
+      <div data-tone={tone} className="mt-2 min-h-36 sm:min-h-28">
         {skill ? (
           <>
-            <p className={`font-medium ${isAi ? "text-ai" : "text-hand"}`}>{skill.name}</p>
+            <p className="text-lg font-semibold text-tone">{skill.name}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               {skill.use}
               {usedIn.length > 0 && ` Used in ${usedIn.map((item) => item.title).join(", ")}.`}
@@ -99,7 +91,7 @@ export default function SkillSystem() {
           </>
         ) : (
           <>
-            <p className="font-medium text-hand">{project.title}</p>
+            <p className="text-lg font-semibold text-tone">{project.title}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               {project.stack.map((id) => SKILL_BY_ID[id].name).join(" → ")}
             </p>
@@ -114,6 +106,7 @@ export default function SkillSystem() {
         {PROJECTS.map((item) => (
           <ChoiceButton
             key={item.id}
+            tone={item.tone}
             selected={!skillId && projectId === item.id}
             onClick={() => showProject(item.id)}
           >

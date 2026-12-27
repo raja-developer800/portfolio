@@ -6,7 +6,7 @@ import { CONTACT } from "@/data/portfolio";
 
 const Footer = () => {
   return (
-    <footer className="border-t border-black/5 dark:border-white/5 bg-zinc-50 dark:bg-zinc-900/35 transition-colors duration-300">
+    <footer className="border-t border-black/5 dark:border-white/5 bg-background/70 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-6 py-12">
         {/* Main Flex Container */}
         <div className="flex flex-col lg:flex-row justify-between items-center gap-10">

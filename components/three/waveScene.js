@@ -28,7 +28,7 @@ export function mount(host) {
     uTime: { value: 0 },
     uFront: { value: STATION_X[0] },
     uSize: { value: 1 },
-    uLine: { value: new THREE.Color() },
+    uBand: { value: STOPS.map(() => new THREE.Color()) },
     uAccent: { value: new THREE.Color() },
   };
   const wave = new THREE.Points(
@@ -41,7 +41,9 @@ export function mount(host) {
         uniform float uTime, uFront, uSize;
         varying float vHeat;
         varying float vEdge;
+        varying float vAcross;
         void main() {
+          vAcross = clamp((position.x + 4.6) / 9.2, 0.0, 1.0) * 4.0;
           vec3 p = position;
           float crest = exp(-pow(p.x - uFront, 2.0) / 0.8) * exp(-p.z * p.z / 5.0);
           float trail = step(${STATION_X[0].toFixed(2)}, p.x) * step(p.x, uFront) * exp(-p.z * p.z / 0.05);
@@ -55,12 +57,16 @@ export function mount(host) {
           gl_Position = projectionMatrix * view;
         }`,
       fragmentShader: `
-        uniform vec3 uLine, uAccent;
+        uniform vec3 uBand[5];
+        uniform vec3 uAccent;
+        varying float vAcross;
         varying float vHeat;
         varying float vEdge;
         void main() {
           if (length(gl_PointCoord - 0.5) > 0.5) discard;
-          gl_FragColor = vec4(mix(uLine, uAccent, vHeat), vEdge * (0.55 + 0.45 * vHeat));
+          vec3 band = uBand[0];
+          for (int i = 1; i < 5; i++) band = mix(band, uBand[i], smoothstep(0.0, 1.0, vAcross - float(i - 1)));
+          gl_FragColor = vec4(mix(band, uAccent, vHeat), vEdge * (0.5 + 0.5 * vHeat));
           #include <colorspace_fragment>
         }`,
     }),
@@ -68,10 +74,10 @@ export function mount(host) {
   wave.frustumCulled = false;
 
   let target = STATION_X[0];
-  let accent = "--hand";
+  let accent = `--${STOPS[0].tone}`;
   const accentColor = new THREE.Color();
   const paint = () => {
-    uniforms.uLine.value.copy(cssColor("--scene-line"));
+    uniforms.uBand.value.forEach((color, i) => color.copy(cssColor(`--${STOPS[i].tone}`)));
     accentColor.copy(cssColor(accent));
   };
 
@@ -101,8 +107,9 @@ export function mount(host) {
 
   return {
     update({ stop }) {
-      target = STATION_X[STOPS.findIndex((item) => item.id === stop)];
-      accent = stop === "ai" ? "--ai" : "--hand";
+      const index = STOPS.findIndex((item) => item.id === stop);
+      target = STATION_X[index];
+      accent = `--${STOPS[index].tone}`;
       paint();
     },
     dispose: stage.dispose,

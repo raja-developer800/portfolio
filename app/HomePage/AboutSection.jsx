@@ -9,11 +9,12 @@ const FACTS = [
 
 export default function AboutSection() {
   return (
-    <section id="about" className="overflow-hidden border-t border-border py-20">
+    <section id="about" className="overflow-hidden py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
         <SectionHeading title="How I build a project">
           Six steps move from the outer orbit to a live site in the centre. I can do every step by
-          hand. With AI tools the slow parts go faster, and I still make the decisions.
+          hand. Switch on AI tools and a second beam joins in: the slow parts go faster, and I still
+          make the decisions.
         </SectionHeading>
         <WorkSystem />
         <dl className="mt-14 grid gap-6 border-t border-border pt-8 sm:grid-cols-3">

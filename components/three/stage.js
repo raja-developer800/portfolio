@@ -55,6 +55,7 @@ export function createStage(host, { fit, onFrame, onTheme }) {
 
   const pointer = { x: 0, y: 0 };
   const onPointer = (event) => {
+    if (event.pointerType === "touch") return;
     const box = host.getBoundingClientRect();
     pointer.x = THREE.MathUtils.clamp(((event.clientX - box.left) / box.width) * 2 - 1, -1, 1);
     pointer.y = THREE.MathUtils.clamp(((event.clientY - box.top) / box.height) * 2 - 1, -1, 1);
@@ -113,6 +114,7 @@ export function createStage(host, { fit, onFrame, onTheme }) {
       scene.traverse((object) => {
         object.geometry?.dispose();
         object.material?.dispose();
+        object.material?.uniforms?.uMap?.value?.dispose();
       });
       renderer?.dispose();
       renderer?.domElement.remove();
@@ -133,8 +135,8 @@ export function makeRing(radius) {
   );
 }
 
-/** A curved tube from a to b with light pulses running along it. */
-export function makeBeam(a, b, { lift = 0.22, radius = 0.03 } = {}) {
+/** A curved tube from a to b that blends two colours, with light pulses along it. */
+export function makeBeam(a, b, { lift = 0.22, radius = 0.035, speed = 0.55 } = {}) {
   const middle = a.clone().add(b).multiplyScalar(0.5);
   middle.y += a.distanceTo(b) * lift;
   const curve = new THREE.QuadraticBezierCurve3(a, middle, b);
@@ -143,7 +145,9 @@ export function makeBeam(a, b, { lift = 0.22, radius = 0.03 } = {}) {
     depthTest: false,
     depthWrite: false,
     uniforms: {
-      uColor: { value: new THREE.Color() },
+      uFrom: { value: new THREE.Color() },
+      uTo: { value: new THREE.Color() },
+      uSpeed: { value: speed },
       uReveal: { value: 0 },
       uTime: { value: 0 },
       uAlpha: { value: 1 },
@@ -155,15 +159,15 @@ export function makeBeam(a, b, { lift = 0.22, radius = 0.03 } = {}) {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: `
-      uniform vec3 uColor;
-      uniform float uReveal, uTime, uAlpha;
+      uniform vec3 uFrom, uTo;
+      uniform float uReveal, uTime, uAlpha, uSpeed;
       varying float vAlong;
       void main() {
         if (vAlong > uReveal) discard;
-        float behind = fract(uTime * 0.55 - vAlong);
+        float behind = fract(uTime * uSpeed - vAlong);
         float pulse = exp(-behind * 7.0);
-        float alpha = (0.42 + 0.58 * pulse) * uAlpha;
-        gl_FragColor = vec4(uColor, alpha);
+        float alpha = (0.5 + 0.5 * pulse) * uAlpha;
+        gl_FragColor = vec4(mix(uFrom, uTo, vAlong), alpha);
         #include <colorspace_fragment>
       }`,
   });

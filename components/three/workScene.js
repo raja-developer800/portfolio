@@ -18,7 +18,10 @@ export function mount(host) {
   const system = new THREE.Group();
   const rings = stops.map((stop) => makeRing(stop.radius));
   const points = [...stops.map((stop) => stop.position), CORE];
-  const beams = stops.map((_, i) => makeBeam(points[i], points[i + 1], { lift: 0.12, radius: 0.035 }));
+  const link = (options) => stops.map((_, i) => makeBeam(points[i], points[i + 1], options));
+  // One beam is my own work. The second, faster one is the AI working next to me.
+  const beams = link({ lift: 0.1, radius: 0.045 });
+  const helpers = link({ lift: 0.42, radius: 0.028, speed: 1.1 });
   const sun = new THREE.Mesh(
     new THREE.SphereGeometry(0.7, 40, 24),
     new THREE.MeshBasicMaterial({ transparent: true }),
@@ -27,18 +30,32 @@ export function mount(host) {
     new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1.05, 1)),
     new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5 }),
   );
-  system.add(...rings, ...beams, sun, halo);
+  system.add(...rings, ...beams, ...helpers, sun, halo);
 
   let state = { step: 0, mode: "hand" };
   const reveal = beams.map(() => 0);
+  const assist = beams.map(() => 0);
   const color = new THREE.Color();
   const target = new THREE.Color();
   const world = new THREE.Vector3();
 
   const paint = () => {
-    const line = cssColor("--scene-line");
-    rings.forEach((ring) => ring.material.color.copy(line));
-    target.copy(cssColor(state.mode === "ai" ? "--ai" : "--hand"));
+    const colors = [...WORK_STEPS.map((step) => cssColor(`--${step.tone}`)), cssColor("--coral")];
+    const violet = cssColor("--violet");
+    rings.forEach((ring, i) => ring.material.color.copy(colors[i]));
+    beams.forEach((beam, i) => {
+      beam.material.uniforms.uFrom.value.copy(colors[i]);
+      beam.material.uniforms.uTo.value.copy(colors[i + 1]);
+      helpers[i].material.uniforms.uFrom.value.copy(violet);
+      helpers[i].material.uniforms.uTo.value.copy(violet);
+    });
+    target.copy(colors[state.step]);
+  };
+
+  const move = (list, i, wanted, delta, still) => {
+    const gap = wanted - list[i];
+    list[i] = still ? wanted : list[i] + Math.sign(gap) * Math.min(Math.abs(gap), delta * 2);
+    return list[i];
   };
 
   const stage = createStage(host, {
@@ -62,12 +79,15 @@ export function mount(host) {
 
       beams.forEach((beam, i) => {
         const wanted = i < state.step || state.step === stops.length - 1 ? 1 : 0;
-        const gap = wanted - reveal[i];
-        reveal[i] = still ? wanted : reveal[i] + Math.sign(gap) * Math.min(Math.abs(gap), delta * 2);
-        beam.visible = reveal[i] > 0;
-        beam.material.uniforms.uReveal.value = reveal[i];
-        beam.material.uniforms.uTime.value = time - i * 0.4;
-        beam.material.uniforms.uColor.value.copy(color);
+        const pairs = [
+          [beam, move(reveal, i, wanted, delta, still)],
+          [helpers[i], move(assist, i, state.mode === "ai" ? wanted : 0, delta, still)],
+        ];
+        pairs.forEach(([tube, shown]) => {
+          tube.visible = shown > 0;
+          tube.material.uniforms.uReveal.value = shown;
+          tube.material.uniforms.uTime.value = time - i * 0.4;
+        });
       });
       rings.forEach((ring, i) => {
         ring.material.opacity = i === state.step ? 1 : 0.4;

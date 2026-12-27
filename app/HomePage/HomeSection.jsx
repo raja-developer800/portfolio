@@ -19,7 +19,7 @@ export default function HomeSection() {
           </h1>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground md:text-lg">
             I build websites and web apps with React, Next.js, Node.js and SQL. I write code by
-            hand and use AI tools where they help. Pick a project to see which skills it joins.
+            hand and use AI tools where they help. Pick a project and watch its skills connect.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link

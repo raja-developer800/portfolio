@@ -8,8 +8,8 @@ import { useTheme } from "@/context/ThemeContext";
 
 const navLinks = [
   { name: "Home", target: "home" },
-  { name: "About", target: "about" },
   { name: "Projects", target: "projects" },
+  { name: "About", target: "about" },
   { name: "Skills", target: "skills" },
   { name: "Contact", target: "contact" },
 ];
@@ -37,7 +37,7 @@ const Navbar = () => {
       className={`fixed -top-2 left-0 w-full z-50 transition-all duration-300 border-b ${
         scrolled
           ? "bg-background/80 backdrop-blur-xl border-border/50 py-2"
-          : "bg-neutral-50/50 dark:bg-neutral-900/50 border-transparent py-4"
+          : "border-transparent py-4"
       }`}
     >
       {/* Click Outside to Close Theme Dropdown */}

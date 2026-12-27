@@ -9,8 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-display: var(--font-michroma);
-  --color-hand: var(--hand);
-  --color-ai: var(--ai);
+  --color-tone: var(--tone);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -51,26 +50,31 @@
 }
 
 :root {
-  /* Orange = done by hand, teal = done with AI. Used by the 3D scenes too. */
-  --hand: #c2410c;
-  --ai: #0f766e;
-  --scene-line: #a3a3a3;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
+  /* The site palette. Light values are dark enough to read as text. */
+  --coral: #cf3517;
+  --amber: #985600;
+  --green: #0a7548;
+  --cyan: #0467b5;
+  --violet: #6a38dc;
+  --pink: #bd1b76;
+  --tone: var(--coral);
+  --scene-line: #a9a4c4;
+  --background: #fdfbff;
+  --foreground: #17122e;
+  --card: #ffffff;
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: var(--coral);
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
+  --muted-foreground: #514b6e;
+  --accent: #efeafb;
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
+  --border: #ddd7ee;
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.809 0.105 251.813);
@@ -90,25 +94,29 @@
 }
 
 .dark {
-  --hand: #ff8a4c;
-  --ai: #4fd1c5;
-  --scene-line: #5c5c5c;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --coral: #ff7d5e;
+  --amber: #ffc24b;
+  --green: #3ee6a0;
+  --cyan: #45c8ff;
+  --violet: #ab92ff;
+  --pink: #ff74b8;
+  --scene-line: #5d5788;
+  --background: #0d0a1f;
+  --foreground: #f5f2ff;
+  --card: #17122f;
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: var(--coral);
+  --primary-foreground: #1c0a05;
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
+  --muted-foreground: #d2ccea;
+  --accent: #241d47;
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
+  --border: #352e5a;
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.809 0.105 251.813);
@@ -173,8 +181,30 @@
   }
 }
 
+@layer base {
+  html {
+    background: var(--background);
+    overflow-x: clip;
+  }
+  body {
+    background: transparent;
+  }
+  [data-tone="coral"] { --tone: var(--coral); }
+  [data-tone="amber"] { --tone: var(--amber); }
+  [data-tone="green"] { --tone: var(--green); }
+  [data-tone="cyan"] { --tone: var(--cyan); }
+  [data-tone="violet"] { --tone: var(--violet); }
+  [data-tone="pink"] { --tone: var(--pink); }
+}
+
 /* ---------- 3D scenes ---------- */
 @layer components {
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
   .scene {
     position: relative;
     isolation: isolate;
@@ -192,57 +222,66 @@
     pointer-events: none;
   }
   .node {
-    --tone: var(--hand);
     position: absolute;
     left: 0;
     top: 0;
     display: grid;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2rem;
+    height: 2rem;
     border-radius: 999px;
-    border: 1px solid var(--scene-line);
-    background: var(--background);
-    color: var(--foreground);
+    border: 1.5px solid color-mix(in oklab, var(--tone) 55%, var(--background));
+    background: color-mix(in oklab, var(--tone) 14%, var(--background));
+    color: var(--tone);
   }
   button.node {
     cursor: pointer;
   }
-  .node[data-tone="ai"] {
-    --tone: var(--ai);
+  /* A larger touch area than the icon itself. */
+  button.node::before {
+    content: "";
+    position: absolute;
+    inset: -0.35rem;
+    border-radius: inherit;
+  }
+  .node > svg {
+    width: 1.05rem;
+    height: 1.05rem;
   }
   .node[data-on="true"] {
     border-color: var(--tone);
-    color: var(--tone);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--tone) 22%, transparent);
-  }
-  .node[data-on="false"] {
-    color: var(--muted-foreground);
+    background: var(--tone);
+    color: var(--background);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--tone) 28%, transparent);
   }
   .node:focus-visible {
     outline: 2px solid var(--foreground);
-    outline-offset: 3px;
+    outline-offset: 4px;
   }
   .node-label {
     position: absolute;
-    top: calc(100% + 0.3rem);
+    top: calc(100% + 0.35rem);
     left: 50%;
     transform: translateX(-50%);
     white-space: nowrap;
     padding: 0 0.3rem;
     border-radius: 0.3rem;
-    background: color-mix(in oklab, var(--background) 78%, transparent);
+    background: color-mix(in oklab, var(--background) 80%, transparent);
+    color: var(--foreground);
     font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.3;
   }
-  /* On phones there is only room for the labels that matter right now. */
+  /* No room for 18 names on a phone. The text below the scene lists them. */
   @media (max-width: 639px) {
     .node-label-optional {
       display: none;
     }
-    .node[data-on="true"] .node-label-optional {
-      display: block;
+  }
+  @media (min-width: 360px) {
+    .node {
+      width: 2.25rem;
+      height: 2.25rem;
     }
   }
   @media (min-width: 640px) {
@@ -250,43 +289,14 @@
       width: 2.75rem;
       height: 2.75rem;
     }
-  }
-
-  /* Project cards: the stack as one connected line. */
-  .stack-line {
-    position: absolute;
-    top: 1.25rem;
-    left: 1.25rem;
-    right: 1.25rem;
-    height: 2px;
-    background: var(--border);
-    overflow: hidden;
-  }
-  .stack-line::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    width: 35%;
-    background: linear-gradient(90deg, transparent, var(--hand));
-    animation: stack-travel 2.8s linear infinite;
-  }
-  @keyframes stack-travel {
-    from {
-      transform: translateX(-100%);
-    }
-    to {
-      transform: translateX(300%);
+    .node > svg {
+      width: 1.25rem;
+      height: 1.25rem;
     }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stack-line::after {
-    animation: none;
-    width: 100%;
-    background: var(--hand);
-    opacity: 0.5;
-  }
   .scene {
     transition: none;
   }

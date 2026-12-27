@@ -1,6 +1,7 @@
 import {
   SiClaude,
   SiCpanel,
+  SiExpo,
   SiExpress,
   SiGithub,
   SiHostinger,
@@ -25,6 +26,7 @@ const ICONS = {
   tailwind: SiTailwindcss,
   three: SiThreedotjs,
   node: SiNodedotjs,
+  expo: SiExpo,
   express: SiExpress,
   socket: SiSocketdotio,
   mysql: SiMysql,

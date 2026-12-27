@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/Component/Navbar";
 import { ThemeProvider } from "@/context/ThemeContext";
 import Footer from "./HomePage/Footer";
+import Backdrop from "@/components/three/Backdrop";
 
 // Michroma config
 const michroma = Michroma({
@@ -34,6 +35,7 @@ export default function RootLayout({ children }) {
         className={`${michroma.variable} ${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <ThemeProvider>
+          <Backdrop />
           <Navbar />
           {children}
           <Footer />
