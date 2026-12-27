@@ -32,12 +32,12 @@ export default function WorkSystem() {
   const last = WORK_STEPS.length - 1;
 
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-12">
+    <div className="grid items-center gap-5 lg:gap-8 lg:grid-cols-12">
       <div
         ref={hostRef}
         role="group"
         aria-label="How a project moves from plan to launch"
-        className="scene h-[23rem] sm:h-[29rem] lg:col-span-7"
+        className="scene h-[21rem] sm:h-[29rem] lg:col-span-7"
       >
         {WORK_STEPS.map((item, i) => {
           const Icon = ICONS[item.id];
@@ -68,7 +68,7 @@ export default function WorkSystem() {
           </ChoiceButton>
         </div>
 
-        <div className="mt-6 min-h-56" aria-live="polite">
+        <div className="mt-5 min-h-44" aria-live="polite">
           <h3 className="text-2xl font-semibold text-foreground">
             {step + 1}. {current.name}
           </h3>

@@ -54,7 +54,7 @@ export default function RequestWave() {
         ref={hostRef}
         role="group"
         aria-label="Stops the request passes"
-        className="scene mt-4 h-64 sm:h-80"
+        className="scene h-44 sm:h-80"
       >
         {STOPS.map((item) => {
           const Icon = ICONS[item.id];

@@ -78,7 +78,7 @@ export function mount(host) {
   const stage = createStage(host, {
     fit: (width) =>
       width < 560
-        ? { halfWidth: 5.5, halfHeight: 2.6, elevation: 34, lookY: 0.35 }
+        ? { halfWidth: 5.5, halfHeight: 2.6, elevation: 34, lookY: 0.1 }
         : { halfWidth: 6, halfHeight: 2.4, elevation: 26, lookY: 0.4 },
     onTheme: paint,
     onFrame: ({ time, delta, still }) => {

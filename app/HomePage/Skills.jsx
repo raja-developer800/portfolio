@@ -5,7 +5,7 @@ import { SKILLS, SKILL_GROUPS } from "@/data/portfolio";
 
 export default function Skills() {
   return (
-    <section id="skills" className="overflow-hidden py-20 md:py-28">
+    <section id="skills" className="overflow-hidden pt-4 pb-4">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
         <SectionHeading title="What happens after a click">
           Choose an action and follow the wave. Each stop shows the job done there and the tools I
@@ -13,7 +13,7 @@ export default function Skills() {
         </SectionHeading>
         <RequestWave />
 
-        <div className="mt-16 grid items-start gap-5 md:grid-cols-2">
+        <div className="mt-8 grid items-start gap-5 md:grid-cols-2">
           {SKILL_GROUPS.map((group) => (
             <div
               key={group}

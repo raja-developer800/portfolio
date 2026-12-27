@@ -5,19 +5,59 @@ export const cssColor = (name) =>
     getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
   );
 
+// Phones allow only a few WebGL canvases. Small scenes take turns on this one
+// and copy the result to their own 2D canvas.
+const pool = { renderer: null, users: 0 };
+
+/** Same three calls as WebGLRenderer, drawn through the pooled renderer. */
+function createPooledRenderer() {
+  pool.renderer ??= new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  pool.users += 1;
+  const { renderer } = pool;
+  const domElement = document.createElement("canvas");
+  const context = domElement.getContext("2d");
+  const size = new THREE.Vector2();
+  let ratio = 1;
+  return {
+    domElement,
+    setPixelRatio: (value) => (ratio = value),
+    getPixelRatio: () => ratio,
+    setSize(width, height) {
+      domElement.width = Math.round(width * ratio);
+      domElement.height = Math.round(height * ratio);
+    },
+    render(scene, camera) {
+      const { width, height } = domElement;
+      renderer.getSize(size);
+      if (size.x !== width || size.y !== height) renderer.setSize(width, height, false);
+      renderer.render(scene, camera);
+      context.clearRect(0, 0, width, height);
+      context.drawImage(renderer.domElement, 0, 0);
+    },
+    dispose() {
+      pool.users -= 1;
+      if (pool.users > 0) return;
+      pool.renderer.dispose();
+      pool.renderer = null;
+    },
+  };
+}
+
 /**
  * Shared setup for every scene: camera fitting, resizing, theme changes and
  * pausing while off screen. Labels are real HTML buttons that `place` pins to a
  * 3D point, so they stay sharp and work with a keyboard.
  */
-export function createStage(host, { fit, onFrame, onTheme }) {
+export function createStage(host, { fit, onFrame, onTheme, shared = false }) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   let renderer = null;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer = shared
+      ? createPooledRenderer()
+      : new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     renderer.domElement.className = "scene-canvas";
     renderer.domElement.setAttribute("aria-hidden", "true");
@@ -71,6 +111,8 @@ export function createStage(host, { fit, onFrame, onTheme }) {
     if (!calm.matches) time += delta;
     onFrame({ time, delta, pointer, still: calm.matches });
     renderer?.render(scene, camera);
+    // Fade in only once the labels are in place.
+    host.dataset.ready ??= "true";
   };
   const start = () => {
     if (frame) return;
@@ -104,7 +146,6 @@ export function createStage(host, { fit, onFrame, onTheme }) {
         attributeFilter: ["class"],
       });
       window.addEventListener("pointermove", onPointer, { passive: true });
-      host.dataset.ready = "true";
     },
     dispose() {
       stop();

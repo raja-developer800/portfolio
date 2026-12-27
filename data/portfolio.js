@@ -157,6 +157,16 @@ export const WORK_STEPS = [
   },
 ];
 
+// Contact: the stations a visitor can choose. phrase goes into their email.
+export const NEEDS = [
+  { id: "website", name: "Website", phrase: "a website" },
+  { id: "shop", name: "Online shop", phrase: "an online shop" },
+  { id: "booking", name: "Booking", phrase: "a booking system" },
+  { id: "dashboard", name: "Dashboard", phrase: "an admin dashboard" },
+  { id: "app", name: "Mobile app", phrase: "a mobile app" },
+  { id: "ai", name: "AI help", phrase: "AI help inside it" },
+];
+
 // Skills: what happens behind one click. A stop without text is skipped.
 export const STOPS = [
   { id: "screen", name: "Screen", tech: "React, Next.js" },

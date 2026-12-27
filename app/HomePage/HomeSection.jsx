@@ -10,7 +10,7 @@ const iconLink =
 
 export default function HomeSection() {
   return (
-    <section id="home" className="overflow-hidden pt-28 pb-16">
+    <section id="home" className="overflow-hidden pt-28 pb-2">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 lg:grid-cols-12 lg:gap-8 lg:px-12">
         <div className="lg:col-span-5 lg:pt-10">
           <p className="text-base text-muted-foreground">{CONTACT.name}, full-stack developer</p>
