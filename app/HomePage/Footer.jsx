@@ -2,32 +2,33 @@
 
 import React from "react";
 import { Github, Linkedin, Mail } from "lucide-react";
+import { CONTACT } from "@/data/portfolio";
 
 const Footer = () => {
   return (
-    <footer className="mt-14 sm:mt-20 border-t border-black/5 dark:border-white/5 bg-zinc-50 dark:bg-zinc-900/35 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 py-10 sm:py-12">
+    <footer className="border-t border-black/5 dark:border-white/5 bg-zinc-50 dark:bg-zinc-900/35 transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-6 py-12">
         {/* Main Flex Container */}
-        <div className="flex flex-col lg:flex-row justify-between items-center gap-8 sm:gap-10">
+        <div className="flex flex-col lg:flex-row justify-between items-center gap-10">
           {/* Left Side: Status & Copyright */}
           <div className="flex flex-col items-center lg:items-start gap-2 flex-1 order-3 lg:order-1">
             <div className="flex items-center gap-2">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-foreground opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-foreground"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
-              <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest">
+              <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
                 Available for freelance
               </span>
             </div>
-            <p className="text-xs font-mono font-medium text-muted-foreground/60 uppercase tracking-[0.1em]">
+            <p className="text-[10px] font-mono font-medium text-muted-foreground/60 uppercase tracking-[0.1em]">
               © {new Date().getFullYear()} — Handcrafted by me
             </p>
           </div>
 
           {/* Center: Services Paragraph (New Content) */}
           <div className="flex-1 max-w-md text-center order-1 lg:order-2">
-            <p className="text-xs md:text-sm text-muted-foreground leading-relaxed font-normal">
+            <p className="text-xs md:text-[13px] text-muted-foreground leading-relaxed font-light">
               Expert in crafting{" "}
               <span className="text-foreground font-medium italic">
                 SaaS Platforms
@@ -47,7 +48,8 @@ const Footer = () => {
           {/* Right Side: Social Links */}
           <div className="flex items-center justify-center lg:justify-end gap-4 flex-1 order-2 lg:order-3">
             <a
-              href="https://github.com/your-username"
+              href={CONTACT.github}
+              aria-label="GitHub"
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 text-muted-foreground hover:text-primary hover:border-primary/30 transition-all border border-black/5 dark:border-white/10 shadow-sm hover:-translate-y-1"
@@ -55,7 +57,8 @@ const Footer = () => {
               <Github size={18} />
             </a>
             <a
-              href="https://linkedin.com/in/your-username"
+              href={CONTACT.linkedin}
+              aria-label="LinkedIn"
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 text-muted-foreground hover:text-primary hover:border-primary/30 transition-all border border-black/5 dark:border-white/10 shadow-sm hover:-translate-y-1"
@@ -63,7 +66,8 @@ const Footer = () => {
               <Linkedin size={18} />
             </a>
             <a
-              href="mailto:your-email@example.com"
+              href={`mailto:${CONTACT.email}`}
+              aria-label="Email"
               className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 text-muted-foreground hover:text-primary hover:border-primary/30 transition-all border border-black/5 dark:border-white/10 shadow-sm hover:-translate-y-1"
             >
               <Mail size={18} />

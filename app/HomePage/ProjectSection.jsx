@@ -1,368 +1,88 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { Github, ArrowUpRight } from "lucide-react";
+import { scroller } from "react-scroll";
+import { ArrowUpRight } from "lucide-react";
+import SectionHeading from "@/components/SectionHeading";
+import SkillIcon from "@/components/SkillIcon";
+import { SHOW_PROJECT } from "@/components/three/SkillSystem";
+import { PROJECTS, SKILL_BY_ID } from "@/data/portfolio";
 
-const projects = [
-  {
-    id: 1,
-    title: "AI Helpdesk System",
-    description: "Enterprise ticketing platform with Gemini AI automation.",
-    tags: ["Next.js", "Gemini", "Prisma"],
-    image: "/project-ai.jpg",
-    category: "Full Stack",
-    stats: "40% Auto-solved",
-    bgColor: "bg-slate-50 dark:bg-zinc-900/50",
-  },
-  {
-    id: 2,
-    title: "Movie Review Engine",
-    description: "Automated blog with scheduled trailer releases.",
-    tags: ["React", "Node.js", "MongoDB"],
-    image: "/project-movie.jpg",
-    category: "Automation",
-    stats: "95+ SEO Score",
-    bgColor: "bg-zinc-50 dark:bg-slate-900/50",
-  },
-  {
-    id: 3,
-    title: "Secure Client Portal",
-    description: "Portal with remote code security kill-switch.",
-    tags: ["Next.js", "Express", "Postgres"],
-    image: "/project-secure.jpg",
-    category: "Security",
-    stats: "100% Secure",
-    bgColor: "bg-neutral-50 dark:bg-zinc-900/50",
-  },
-  {
-    id: 4,
-    title: "E-Commerce Suite",
-    description: "Modern headless commerce with Stripe integration.",
-    tags: ["Next.js", "Stripe", "Tailwind"],
-    image: "/project-shop.jpg",
-    category: "Commerce",
-    stats: "Fast Checkout",
-    bgColor: "bg-slate-50 dark:bg-zinc-900/50",
-  },
-];
+const showInSystem = (id) => {
+  window.dispatchEvent(new CustomEvent(SHOW_PROJECT, { detail: id }));
+  // On phones the 3D view sits below the headline, so scroll to it directly.
+  scroller.scrollTo("skill-system", { smooth: true, duration: 600, offset: -90 });
+};
 
-const ProjectsSection = () => {
-  const carouselRef = useRef(null);
-  const [fadeEdges, setFadeEdges] = useState({
-    left: false,
-    right: false,
-  });
-
-  const updateFadeEdges = () => {
-    const carousel = carouselRef.current;
-
-    if (!carousel) {
-      setFadeEdges({ left: false, right: false });
-      return;
-    }
-
-    const { scrollLeft, scrollWidth, clientWidth } = carousel;
-    const maxScroll = Math.max(0, scrollWidth - clientWidth);
-    const hasScrollableContent = scrollWidth > clientWidth + 1;
-
-    if (!hasScrollableContent) {
-      setFadeEdges({ left: false, right: false });
-      return;
-    }
-
-    const atStart = scrollLeft <= 1;
-    const atEnd = scrollLeft >= maxScroll - 1;
-
-    setFadeEdges({
-      left: !atStart,
-      right: !atEnd,
-    });
-  };
-
-  useEffect(() => {
-    const carousel = carouselRef.current;
-
-    if (!carousel) return undefined;
-
-    updateFadeEdges();
-
-    const handleResize = () => {
-      updateFadeEdges();
-    };
-
-    window.addEventListener("resize", handleResize);
-    carousel.addEventListener("scroll", updateFadeEdges, {
-      passive: true,
-    });
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-      carousel.removeEventListener("scroll", updateFadeEdges);
-    };
-  }, []);
-
+function ProjectCard({ project, wide }) {
   return (
-    <section id="projects" className="relative overflow-hidden pt-14 sm:pt-16">
-      <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-12">
-        {/* Header */}
-        <div className="mb-8 sm:mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <motion.div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-primary">
-              <span className="h-0.5 w-8 bg-primary/30" />
-              Selected Portfolio
-            </motion.div>
-
-            <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
-              Featured <span className="italic text-primary">Works</span>
-            </h2>
-          </div>
-        </div>
-
-        {/* Horizontal Carousel */}
-        <div className="relative">
-          {/* Left fade — only visible when content exists to the left */}
-          {fadeEdges.left && (
-            <div
-              aria-hidden="true"
-              className="
-                pointer-events-none
-                absolute
-                bottom-0
-                left-0
-                top-0
-                z-20
-                w-8
-                bg-gradient-to-r
-                from-background
-                to-transparent
-              "
-            />
-          )}
-
-          {/* Right fade — only visible when content exists to the right */}
-          {fadeEdges.right && (
-            <div
-              aria-hidden="true"
-              className="
-                pointer-events-none
-                absolute
-                bottom-0
-                right-0
-                top-0
-                z-20
-                w-12
-                bg-gradient-to-l
-                from-background
-                to-transparent
-              "
-            />
-          )}
-
-          <div
-            ref={carouselRef}
-            onScroll={updateFadeEdges}
-            className="
-              flex
-              gap-4
-              overflow-x-auto
-              scroll-smooth
-              snap-x
-              snap-mandatory
-              pb-1
-              [scrollbar-width:none]
-              [-ms-overflow-style:none]
-              [&::-webkit-scrollbar]:hidden
-            "
-          >
-            {projects.map((project) => (
-              <motion.article
-                key={project.id}
-                data-project-card
-                whileHover={{ y: -5 }}
-                transition={{ duration: 0.25 }}
-                className={`
-                  group
-                  flex
-                  w-[268px]
-                  flex-shrink-0
-                  snap-start
-                  flex-col
-                  rounded-[1.5rem]
-                  border
-                  border-zinc-200
-                  p-4 sm:p-3.5
-                  shadow-sm
-                  transition-all
-                  duration-500
-                  hover:shadow-xl
-                  hover:shadow-zinc-500/5
-                  sm:w-[265px]
-                  lg:w-[285px]
-                  dark:border-zinc-800
-                  ${project.bgColor}
-                `}
+    <article
+      className={`flex flex-col rounded-2xl border border-border bg-card p-6 sm:p-7 ${wide ? "lg:col-span-3" : "lg:col-span-2"}`}
+    >
+      <div className="relative">
+        <div className="stack-line" aria-hidden="true" />
+        <ul className="relative flex justify-between" aria-label="Built with">
+          {project.stack.map((id) => (
+            <li key={id} className="flex w-10 flex-col items-center">
+              <span
+                title={SKILL_BY_ID[id].name}
+                className="grid size-10 place-items-center rounded-full border border-border bg-card"
               >
-                {/* Thumbnail */}
-                <div
-                  className="
-                    relative mb-4
-                    h-32 w-full
-                    overflow-hidden
-                    rounded-[1rem]
-                    border border-black/5
-                    bg-zinc-200
-                    dark:border-white/5
-                    dark:bg-zinc-800
-                    sm:h-36
-                    lg:h-40
-                  "
-                >
-                  <div className="absolute inset-0 z-10 bg-gradient-to-t from-black/25 to-transparent" />
+                <SkillIcon id={id} size={18} />
+                <span className="sr-only">{SKILL_BY_ID[id].name}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
-                  <div className="flex h-full w-full items-center justify-center bg-zinc-300 text-xs font-mono uppercase tracking-widest text-zinc-400 dark:bg-zinc-900">
-                    Project Preview
-                  </div>
+      <p className="mt-6 text-sm text-muted-foreground">{project.kind}</p>
+      <h3 className="mt-1 text-xl font-semibold text-foreground">{project.title}</h3>
+      <p className="mt-3 text-base leading-relaxed text-muted-foreground">{project.description}</p>
+      <ul className="mt-4 mb-6 list-disc space-y-1 pl-5 text-sm leading-relaxed text-foreground marker:text-hand">
+        {project.points.map((point) => (
+          <li key={point}>{point}</li>
+        ))}
+      </ul>
 
-                  <div className="absolute left-2.5 top-2.5 z-20 rounded-lg bg-white/90 px-2 py-1 text-xs font-black uppercase tracking-widest text-foreground backdrop-blur-sm dark:bg-black/80">
-                    {project.category}
-                  </div>
-                </div>
+      <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-1 text-sm font-medium">
+        <button
+          type="button"
+          onClick={() => showInSystem(project.id)}
+          className="min-h-11 cursor-pointer text-hand underline-offset-4 hover:underline"
+        >
+          Show connections in 3D
+        </button>
+        {project.link && (
+          <a
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1 text-foreground underline-offset-4 hover:underline"
+          >
+            {project.link.includes("github.com") ? "View code" : "Visit site"}
+            <span className="sr-only"> for {project.title}</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
 
-                {/* Content */}
-                <div className="px-1">
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <h3 className="line-clamp-1 text-sm font-bold tracking-wide text-foreground transition-colors group-hover:text-primary">
-                      {project.title}
-                    </h3>
-
-                    <a
-                      href={project.link || "#"}
-                      aria-label={`Open ${project.title}`}
-                      className="shrink-0 text-zinc-400 transition-colors hover:text-primary"
-                    >
-                      <ArrowUpRight size={15} />
-                    </a>
-                  </div>
-
-                  <p className="mb-3 line-clamp-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                    {project.description}
-                  </p>
-
-                  {/* Tags */}
-                  <div
-                    className="
-                      csg-tag-scroll
-                      mb-4
-                      flex
-                      max-w-full
-                      gap-1.5
-                      overflow-x-auto
-                      overflow-y-hidden
-                      whitespace-nowrap
-                      pb-0.5
-                      [scrollbar-width:none]
-                      [-ms-overflow-style:none]
-                      [&::-webkit-scrollbar]:hidden
-                    "
-                  >
-                    {project.tags.map((tag, index) => (
-                      <div
-                        key={tag}
-                        className="
-                          group/tag
-                          relative
-                          inline-flex
-                          h-8
-                          shrink-0
-                          items-center
-                          overflow-hidden
-                          rounded-full
-                          border
-                          border-border
-                          bg-muted/60
-                          px-2.5
-                          shadow-sm
-                          transition-all
-                          duration-300
-                          hover:border-foreground/30
-                          hover:bg-muted
-                          dark:border-border
-                          dark:bg-muted/40
-                          dark:hover:border-foreground/30
-                          dark:hover:bg-muted0/[0.10]
-                        "
-                      >
-                        <motion.div
-                          initial={{ x: "-150%" }}
-                          animate={{ x: "150%" }}
-                          transition={{
-                            repeat: Infinity,
-                            duration: 4 + index * 0.6,
-                            ease: "easeInOut",
-                            repeatDelay: 1 + index * 0.5,
-                          }}
-                          className="
-                            pointer-events-none
-                            absolute
-                            inset-0
-                            z-0
-                            h-full
-                            w-full
-                            skew-x-[-25deg]
-                            bg-gradient-to-r
-                            from-transparent
-                            via-foreground/10
-                            to-transparent
-                            dark:via-foreground/[0.08]
-                          "
-                        />
-
-                        <span
-                          className="
-                            relative
-                            z-10
-                            text-xs
-                            font-semibold
-                            tracking-[0.06em]
-                            text-foreground
-                            transition-colors
-                            dark:text-neutral-300
-                            group-hover/tag:text-foreground
-                            dark:group-hover/tag:text-white
-                          "
-                        >
-                          {tag.toUpperCase()}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Footer */}
-                  <div className="flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800">
-                    <span className="text-xs font-black uppercase tracking-tighter text-zinc-400">
-                      {project.stats}
-                    </span>
-
-                    <Github
-                      size={13}
-                      className="
-                        cursor-pointer
-                        text-zinc-400
-                        transition-colors
-                        hover:text-foreground
-                        dark:hover:text-white
-                      "
-                    />
-                  </div>
-                </div>
-              </motion.article>
-            ))}
-          </div>
+export default function ProjectsSection() {
+  return (
+    <section id="projects" className="border-t border-border py-20">
+      <div className="mx-auto max-w-7xl px-6 lg:px-12">
+        <SectionHeading title="Projects">
+          The line on each card runs through the tools the project uses, from the screen to the
+          server and data.
+        </SectionHeading>
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+          {PROJECTS.map((project, i) => (
+            <ProjectCard key={project.id} project={project} wide={i < 2} />
+          ))}
         </div>
       </div>
     </section>
   );
-};
-
-export default ProjectsSection;
+}
