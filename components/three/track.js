@@ -1,10 +1,14 @@
 import * as THREE from "three";
+import { FOV } from "./stage";
 
 // Tracks are laid out in CSS pixels. Put them in a group scaled by 1 / UNIT.
 export const UNIT = 50;
 const HALF = 24;
 const CAR = 17;
 const GAP = 4;
+
+// Coaches in every train.
+export const COACHES = 5;
 
 /** Length of a train from its nose to the end of its last carriage. */
 export const trainLength = (cars) => cars * (CAR + GAP);
@@ -16,6 +20,9 @@ export const pixelFit = (width, height) => ({
   elevation: 0,
 });
 
+/** How far the camera stands from the track, in pixels, with that fit. */
+export const viewDistance = (height) => height / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+
 export const bezier = (...points) =>
   new THREE.CubicBezierCurve3(...points.map(([x, y]) => new THREE.Vector3(x, y, 0)));
 
@@ -23,7 +30,7 @@ export const bezier = (...points) =>
  * A flat ribbon that follows a curve. The shader draws the rails, the sleepers,
  * the train and its light, so the carriages bend with the track.
  */
-export function makeTrack(curve, { cars = 3, joint = Infinity, fadeStart = 0, fadeEnd = 0 } = {}) {
+export function makeTrack(curve, { cars = COACHES, joint = Infinity, fadeStart = 0, fadeEnd = 0 } = {}) {
   const length = curve.getLength();
   const steps = Math.ceil(length / 5);
   const position = [];

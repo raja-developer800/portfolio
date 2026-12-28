@@ -177,6 +177,13 @@
   }
 }
 
+/* Keep the theme colours when the browser fills in a saved address. */
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--foreground);
+  box-shadow: inset 0 0 0 100px var(--background);
+  caret-color: var(--foreground);
+}
+
 /* ---------- 3D scenes ---------- */
 @keyframes tour-line {
   from { transform: scaleX(0); }

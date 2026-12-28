@@ -1,5 +1,7 @@
 import * as THREE from "three";
 
+export const FOV = 30;
+
 export const cssColor = (name) =>
   new THREE.Color(
     getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
@@ -50,7 +52,7 @@ function createPooledRenderer() {
  */
 export function createStage(host, { fit, onFrame, onTheme, shared = false }) {
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   let renderer = null;

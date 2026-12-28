@@ -3,7 +3,6 @@ import AboutSection from "./HomePage/AboutSection";
 import ProjectsSection from "./HomePage/ProjectSection";
 import Skills from "./HomePage/Skills";
 import ContactSection from "./HomePage/ContactSection";
-import HireSection from "./HomePage/HireSection";
 import ResumeSheet from "@/components/hire/ResumeSheet";
 import BeamLink from "@/components/three/BeamLink";
 
@@ -20,8 +19,6 @@ export default function Home() {
         <Skills />
         <BeamLink variant="gather" />
         <ContactSection />
-        <BeamLink variant="train" />
-        <HireSection />
       </main>
       {/* Printing the page prints only this. */}
       <ResumeSheet className="resume-print" />

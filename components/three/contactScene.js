@@ -3,11 +3,10 @@ import { NEEDS } from "@/data/portfolio";
 import { createStage, cssColor, makeGlow, nodesIn } from "./stage";
 import { makeLights } from "./signalModel";
 import { Train, between, makeSignal } from "./signals";
-import { UNIT, bezier, clearGroup, makeTrack, pixelFit, trainLength } from "./track";
+import { COACHES, UNIT, bezier, clearGroup, makeTrack, pixelFit, trainLength, viewDistance } from "./track";
 
 const LAP_SECONDS = 4.6;
-const CARS = 4;
-const TAIL = trainLength(CARS);
+const TAIL = trainLength(COACHES);
 // Free track kept in front of and behind every train on the ring.
 const CLEARANCE = 34;
 const TURN = Math.PI * 2;
@@ -78,7 +77,7 @@ export function mount(host) {
     speed = (radius * TURN) / LAP_SECONDS;
     lines = stations(width, height).map((spot, i) => {
       const { curve, joint, angle } = route(spot, radius, width >= 640);
-      const track = makeTrack(curve, { cars: CARS, joint, fadeEnd: 50 });
+      const track = makeTrack(curve, { joint, fadeEnd: 50 });
       const signalAt = joint * (width < 640 ? 0.5 : 0.55);
       return {
         ...track,
@@ -88,7 +87,7 @@ export function mount(host) {
         angle,
         // Quick enough off the mark to be at ring speed when the tracks join.
         train: new Train({ signalAt, speed, accel: Math.max(150, speed ** 2 / (joint - signalAt)) }),
-        signal: makeSignal(track, signalAt, { clearOf: radius + 8, scale: width < 640 ? 0.72 : 1 }),
+        signal: makeSignal(track, signalAt, { clearOf: radius + 8, distance: viewDistance(height) }),
         // When this train joins the ring, once the signal box has let it in.
         joins: null,
       };

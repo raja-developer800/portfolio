@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { createStage, cssColor, makeGlow } from "./stage";
 import { makeLights } from "./signalModel";
 import { Train, between, makeSignal } from "./signals";
-import { UNIT, bezier, clearGroup, makeTrack, pixelFit, trainLength } from "./track";
+import { COACHES, UNIT, bezier, clearGroup, makeTrack, pixelFit, trainLength, viewDistance } from "./track";
 
 const SPEED = 190;
 // The signal stands here, as a share of the line, before the tracks meet.
@@ -31,23 +31,21 @@ const LAYOUTS = {
   merge: ({ top, bottom, spread, station }) =>
     [-1, -0.5, 0, 0.5, 1].map((k) => ({
       curve: bezier([k * spread, top], [k * spread, bottom * 0.7], [station, top * 0.7], [station, bottom]),
-      cars: 2,
     })),
   // One long train carries a project into the way it is built.
   train: ({ top, bottom, spread, station }) => [
-    { curve: bezier([spread, top], [spread, bottom * 1.7], [station, top * 1.7], [station, bottom]), cars: 7 },
+    { curve: bezier([spread, top], [spread, bottom * 1.7], [station, top * 1.7], [station, bottom]) },
   ],
   // Work by hand and AI tools wind together.
   helix: ({ top, bottom, spread, station }) => {
     const path = bezier([spread, top], [spread * 0.9, bottom * 1.7], [station, top * 1.7], [station, bottom]);
     const turns = Math.max(3, Math.round(path.getLength() / 110));
-    return [1, -1].map((side) => ({ curve: new Strand(path, turns, side), cars: 4 }));
+    return [1, -1].map((side) => ({ curve: new Strand(path, turns, side) }));
   },
   // The four skill groups meet at the contact hub.
   gather: ({ top, bottom, spread }) =>
     [-1, -0.36, 0.36, 1].map((k) => ({
       curve: bezier([k * spread, top], [k * spread, bottom * 0.9], [0, top * 0.6], [0, bottom]),
-      cars: 3,
     })),
 };
 
@@ -88,12 +86,12 @@ export function mount(host) {
       spread: Math.min(half, 640) - margin - 14,
     });
     block = { train: null, pause: 0 };
-    tracks = lines.map(({ curve, cars }) => {
-      const track = makeTrack(curve, { cars, fadeStart: 45 });
+    tracks = lines.map(({ curve }) => {
+      const track = makeTrack(curve, { fadeStart: 45 });
       const signalAt = track.length * SIGNAL_AT;
       const train = new Train({ signalAt, speed: SPEED });
       train.depart(between(-60, signalAt * 0.5));
-      return { ...track, train, tail: trainLength(cars), signal: makeSignal(track, signalAt, { scale: width < 640 ? 0.8 : 1 }) };
+      return { ...track, train, tail: trainLength(COACHES), signal: makeSignal(track, signalAt, { distance: viewDistance(height) }) };
     });
     glow = makeGlow(76);
     ring = new THREE.Mesh(

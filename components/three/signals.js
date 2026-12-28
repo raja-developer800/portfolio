@@ -11,6 +11,7 @@ const SIGHT = 170; // From here a clear signal lets a train through without stop
 const CAUTION = 0.5; // Share of full speed allowed on yellow.
 const YELLOW_SECONDS = 0.9;
 const REACTION = 0.3;
+const SIGNAL_SCALE = 0.42; // About 24 pixels tall on the page.
 
 export const between = (min, max) => min + Math.random() * (max - min);
 
@@ -103,26 +104,39 @@ export class Train {
 
 /**
  * Stands a 3D signal beside a track, on the left of the line.
+ * `distance` is how far the camera stands from the track.
  * `clearOf` is the radius of a hub at the origin that must not cover it.
  */
-export function makeSignal(track, at, { clearOf = 0, scale = 1 } = {}) {
+export function makeSignal(track, at, { clearOf = 0, distance }) {
   const point = track.curve.getPointAt(at / track.length);
   const tangent = track.curve.getTangentAt(at / track.length);
   const signal = buildSignal();
-  const half = (signal.height / 2) * scale;
+  const half = (signal.height / 2) * SIGNAL_SCALE;
   // Far enough from the rails for its own height, whatever the angle.
-  const offset = 19 + Math.abs(tangent.x) * (half - 6);
+  const offset = 13 + Math.abs(tangent.x) * (half - 2);
   const side = new THREE.Vector3(-tangent.y, tangent.x, 0).multiplyScalar(offset);
   const spot = point.clone().add(side);
   if (spot.length() < clearOf + half) spot.copy(point).sub(side);
   signal.model.position.set(spot.x, spot.y - half, 0);
-  signal.model.scale.setScalar(scale);
+  signal.model.scale.setScalar(SIGNAL_SCALE);
+  // The view is very wide, which would lean signals at the sides outwards.
+  // This shear cancels it, so every signal looks the same wherever it stands.
+  signal.model.matrixAutoUpdate = false;
+  const upright = new THREE.Matrix4().set(
+    1, 0, -spot.x / distance, 0,
+    0, 1, -spot.y / distance, 0,
+    0, 0, 1, 0,
+    0, 0, 0, 1,
+  );
   return {
     mesh: signal.model,
     show: signal.show,
     /** Turns slowly, so the depth of the model can be seen. */
     turn(time) {
       signal.model.rotation.set(0.14, -0.38 + Math.sin(time * 0.7 + at) * 0.2, 0);
+      signal.model.updateMatrix();
+      signal.model.matrix.premultiply(upright);
+      signal.model.matrixWorldNeedsUpdate = true;
     },
   };
 }

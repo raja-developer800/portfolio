@@ -4,8 +4,6 @@ import { useMemo, useState } from "react";
 import {
   Bot,
   CalendarCheck,
-  Check,
-  Copy,
   Globe,
   LayoutDashboard,
   Send,
@@ -31,7 +29,6 @@ const joinWords = (words) =>
 
 export default function ContactHub() {
   const [picked, setPicked] = useState([]);
-  const [copied, setCopied] = useState(false);
   const state = useMemo(() => ({ picked }), [picked]);
   const hostRef = useScene(loadScene, state);
 
@@ -48,16 +45,6 @@ export default function ContactHub() {
     setPicked((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(CONTACT.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard blocked: the address is on the page and can be selected.
-    }
-  };
 
   return (
     <div>
@@ -116,17 +103,8 @@ export default function ContactHub() {
           notePlaceholder="Who will use it, and when you need it"
           action="Send"
           compose={compose}
-          className="mt-3 mb-3"
+          className="mt-3"
         />
-        <button
-          type="button"
-          onClick={copy}
-          className="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card/70 px-4 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-        >
-          <span className="select-text">{CONTACT.email}</span>
-          {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-          <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
-        </button>
       </div>
     </div>
   );

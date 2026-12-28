@@ -84,7 +84,8 @@ export function mount(host) {
   const place = new THREE.Matrix4();
   for (let i = 0; i < 80; i++) sleepers.setMatrixAt(i, place.makeTranslation((i - 40) * 17, -3.4, 0));
   const { train, envelope } = makeTrain(body, dark);
-  const signal = buildSignal({ mast: 34 });
+  const signal = buildSignal({ mast: 56 });
+  signal.model.scale.setScalar(0.62);
   signal.model.position.set(SIGNAL_X, -4, -34);
   signal.model.rotation.y = -0.35;
   world.add(sleepers, train, signal.model);
