@@ -8,8 +8,8 @@ import { useTheme } from "@/context/ThemeContext";
 
 const navLinks = [
   { name: "Home", target: "home" },
-  { name: "About", target: "about" },
   { name: "Projects", target: "projects" },
+  { name: "About", target: "about" },
   { name: "Skills", target: "skills" },
   { name: "Contact", target: "contact" },
 ];
@@ -37,7 +37,7 @@ const Navbar = () => {
       className={`fixed -top-2 left-0 w-full z-50 transition-all duration-300 border-b ${
         scrolled
           ? "bg-background/80 backdrop-blur-xl border-border/50 py-2"
-          : "bg-neutral-50/50 dark:bg-neutral-900/50 border-transparent py-4"
+          : "border-transparent py-4"
       }`}
     >
       {/* Click Outside to Close Theme Dropdown */}
@@ -90,7 +90,7 @@ const Navbar = () => {
                       spy={true}
                       // activeClass="text-primary font-bold"
                       onSetActive={() => setActiveNav(link.target)}
-                      className="cursor-pointer text-sm tracking-widest hover:text-primary transition-all duration-300 font-sans uppercase block py-2"
+                      className="cursor-pointer text-[12px] tracking-widest hover:text-primary transition-all duration-300 font-sans uppercase block py-2"
                     >
                       {link.name}
                       <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>

@@ -2,23 +2,26 @@ import HomeSection from "./HomePage/HomeSection";
 import AboutSection from "./HomePage/AboutSection";
 import ProjectsSection from "./HomePage/ProjectSection";
 import Skills from "./HomePage/Skills";
-import Parallax from "@/components/Parallax";
+import ContactSection from "./HomePage/ContactSection";
+import ResumeSheet from "@/components/hire/ResumeSheet";
+import BeamLink from "@/components/three/BeamLink";
 
 export default function Home() {
   return (
     <>
-      <div className="relative z-10 min-h-screen mt-20 md:mt-14 lg:mt-5 overflow-x-clip">
+      <main>
         <HomeSection />
-        <Parallax speed={36}>
-          <AboutSection />
-        </Parallax>
-        <Parallax speed={48}>
-          <ProjectsSection />
-        </Parallax>
-        <Parallax speed={36}>
-          <Skills />
-        </Parallax>
-      </div>
+        <BeamLink variant="merge" />
+        <ProjectsSection />
+        <BeamLink variant="train" />
+        <AboutSection />
+        <BeamLink variant="helix" />
+        <Skills />
+        <BeamLink variant="gather" />
+        <ContactSection />
+      </main>
+      {/* Printing the page prints only this. */}
+      <ResumeSheet className="resume-print" />
     </>
   );
 }
