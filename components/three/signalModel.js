@@ -7,11 +7,12 @@ const LAMPS = ["#ff3b30", "#ffcc00", "#22dd66"].map((hex) => new THREE.Color(hex
 const UNLIT = new THREE.Color("#2b2b2f");
 
 const HEAD = { width: 17, height: 41, depth: 9 };
+const MAST = 13;
 const LENS = 4.3;
 const SPACING = 12;
 
 /** A rounded box, centred on the origin. */
-export function roundedBox(width, height, depth, radius) {
+function roundedBox(width, height, depth, radius) {
   const [x, y] = [width / 2 - radius, height / 2 - radius];
   const shape = new THREE.Shape();
   shape.absarc(x, y, radius, 0, Math.PI / 2);
@@ -47,7 +48,7 @@ export const makeLights = () => {
  * A railway signal in 3D: green on top, red at the bottom. One unit is one CSS
  * pixel. The foot of the mast stands on the origin.
  */
-export function buildSignal({ mast = 13 } = {}) {
+export function buildSignal() {
   const model = new THREE.Group();
   const add = (geometry, material, x, y, z, parent = model) => {
     const mesh = new THREE.Mesh(geometry, material);
@@ -58,10 +59,10 @@ export function buildSignal({ mast = 13 } = {}) {
   };
   const steel = metal("#9a9aa2");
   add(roundedBox(15, 3.5, 11, 1.2), steel, 0, 1.75, 0);
-  add(new THREE.CylinderGeometry(1.7, 1.7, mast + 6, 16), steel.clone(), 0, 3 + mast / 2, 0);
+  add(new THREE.CylinderGeometry(1.7, 1.7, MAST + 6, 16), steel.clone(), 0, 3 + MAST / 2, 0);
 
   const head = new THREE.Group();
-  head.position.y = 3 + mast + HEAD.height / 2;
+  head.position.y = 3 + MAST + HEAD.height / 2;
   model.add(head);
   // A light back plate keeps the head readable on black.
   add(roundedBox(HEAD.width + 4, HEAD.height + 4, 2, 7.5), metal("#c9c9cf"), 0, 0, -HEAD.depth / 2, head);
@@ -106,7 +107,7 @@ export function buildSignal({ mast = 13 } = {}) {
   return {
     model,
     head,
-    height: 3 + mast + HEAD.height,
+    height: 3 + MAST + HEAD.height,
     /** Fades to the given aspect. `strength` dims a signal on an unused line. */
     show(aspect, { still = false, strength = 1 } = {}) {
       lamps.forEach((lamp, i) => {

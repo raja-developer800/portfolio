@@ -7,11 +7,11 @@ const MailContext = createContext(null);
 export const useMail = () => useContext(MailContext);
 
 const PROBLEMS = {
-  invalid: "Please check the email address and try again.",
-  busy: "Too many messages in a short time. Please wait a few minutes.",
-  failed: "The mail server did not accept it. Nothing was sent.",
-  setup: "Email sending is not switched on for this site yet.",
-  offline: "No connection to the server. Nothing was sent.",
+  invalid: "Please check the email address.",
+  busy: "Too many messages. Wait a few minutes.",
+  failed: "The mail server did not accept it.",
+  setup: "Email is not set up on this site yet.",
+  offline: "No connection to the server.",
 };
 
 /** Sends a message through /api/contact and shows its trip in the toast. */

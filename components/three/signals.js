@@ -17,8 +17,8 @@ export const between = (min, max) => min + Math.random() * (max - min);
 
 /** One train on one line with one signal. Distances are pixels along the track. */
 export class Train {
-  constructor({ signalAt, speed, accel = 150, brake = 150, caution = CAUTION, yellow = YELLOW_SECONDS, overlap = OVERLAP }) {
-    Object.assign(this, { signalAt, speed, accel, brake, caution, yellow, overlap });
+  constructor({ signalAt, speed, accel = 150, brake = 150 }) {
+    Object.assign(this, { signalAt, speed, accel, brake });
     this.park();
   }
 
@@ -53,7 +53,7 @@ export class Train {
 
   clear() {
     this.aspect = YELLOW;
-    this.timer = this.yellow;
+    this.timer = YELLOW_SECONDS;
   }
 
   step(delta) {
@@ -69,7 +69,7 @@ export class Train {
       this.pace = Math.min(this.pace + this.accel * delta, top);
     } else if (this.aspect === YELLOW) {
       // A moving train slows down, a standing train waits for green.
-      const caution = this.speed * this.caution;
+      const caution = this.speed * CAUTION;
       if (this.pace > caution) this.pace = Math.max(caution, this.pace - this.brake * delta);
       this.timer -= delta;
       if (this.timer <= 0) {
@@ -82,7 +82,7 @@ export class Train {
       this.pace = Math.min(this.pace + this.accel * delta, top);
     }
     this.head += this.pace * delta;
-    if (this.aspect !== RED && this.head > this.signalAt + this.overlap) {
+    if (this.aspect !== RED && this.head > this.signalAt + OVERLAP) {
       this.aspect = RED;
       this.passed = true;
       this.timer = 0;
