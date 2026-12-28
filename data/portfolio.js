@@ -1,12 +1,5 @@
-// Screenshots inlined as data URIs (see data/screens.js) because the push
-// route cannot carry the binary .webp files in data/screens/.
-import {
-  helpdeskPage,
-  hillsitePage,
-  nextshowPage,
-  nextshowAppPage,
-  streamsidePage,
-} from "./screens.js";
+// Screenshots inlined as data URIs (see data/screens.js) because the push route cannot carry binary .webp files.
+import { helpdeskPage, hillsitePage, nextshowPage, nextshowAppPage, streamsidePage } from "./screens.js";
 
 // Everything the page says about skills, projects and working style lives here.
 // Edit this file and the 3D scenes, the cards and the skill list all follow.
@@ -17,6 +10,29 @@ export const CONTACT = {
   github: "https://github.com/devilra",
   linkedin: "https://www.linkedin.com/in/kali-raja-731653312",
 };
+
+export const FACTS = [
+  { term: "Experience", detail: "1+ years, 10+ projects" },
+  { term: "Training", detail: "NxtWave Intensive 3.0, full-stack MERN, 2024 to 2025" },
+  { term: "Education", detail: "Diploma in ECE, Sankar Institute of Polytechnic, Tirunelveli" },
+];
+
+// The printed resume. Projects and skills are added from the lists below.
+export const RESUME = {
+  role: "Full-stack developer",
+  summary:
+    "I build websites and web apps with React, Next.js, Node.js and SQL. I write code by hand, use AI tools where they help, and review everything before it goes live.",
+  sections: [
+    {
+      title: "Experience and education",
+      items: FACTS.map(({ term, detail }) => ({ title: term, place: detail })),
+    },
+  ],
+};
+
+// The example a visitor can load into the job match.
+export const SAMPLE_JOB =
+  "Full-stack developer. You build responsive pages with React, Next.js and TypeScript, write REST APIs in Node.js, work with MySQL or MongoDB, and use Git every day. Docker is a plus.";
 
 // ring: 0 = inner orbit, 2 = outer orbit in the hero solar system
 export const SKILLS = [

@@ -1,10 +1,14 @@
 import * as THREE from "three";
 import { NEEDS } from "@/data/portfolio";
 import { createStage, cssColor, makeGlow, nodesIn } from "./stage";
-import { UNIT, bezier, clearGroup, makeTrack, pixelFit } from "./track";
+import { Train, between, makeSignal } from "./signals";
+import { UNIT, bezier, clearGroup, makeTrack, pixelFit, trainLength } from "./track";
 
-const LAP_SECONDS = 3.4;
-const CYCLE = LAP_SECONDS * 2;
+const LAP_SECONDS = 4.6;
+const CARS = 4;
+const TAIL = trainLength(CARS);
+// Free track kept in front of and behind every train on the ring.
+const CLEARANCE = 34;
 const TURN = Math.PI * 2;
 
 /** Where the six stations stand, in pixels from the hub. */
@@ -53,6 +57,9 @@ export function mount(host) {
   let ring = null;
   let glow = null;
   let radius = 100;
+  let speed = 1;
+  let clock = 0;
+  let demoPause = 0;
 
   const paint = () => {
     const light = cssColor("--foreground");
@@ -61,24 +68,29 @@ export function mount(host) {
       line?.uniforms.uLight.value.copy(light);
       line?.uniforms.uPaper.value.copy(paper);
     });
+    lines.forEach((line) => line.signal.uLight.value.copy(light));
     glow?.material.uniforms.uLight.value.copy(light);
   };
 
   const build = (width, height) => {
     clearGroup(world);
     radius = hub.offsetWidth / 2 + 17;
-    const speed = (radius * TURN) / LAP_SECONDS;
+    speed = (radius * TURN) / LAP_SECONDS;
     lines = stations(width, height).map((spot, i) => {
       const { curve, joint, angle } = route(spot, radius, width >= 640);
-      // Trains share the ring evenly: each one owns a slot that turns with it.
-      const slot = (i / NEEDS.length) * TURN;
-      const enters = ((((angle - slot) % TURN) + TURN) % TURN) / TURN * LAP_SECONDS;
+      const track = makeTrack(curve, { cars: CARS, joint, fadeEnd: 50 });
+      const signalAt = joint * (width < 640 ? 0.5 : 0.55);
       return {
-        ...makeTrack(curve, { cars: 4, joint, fadeEnd: 50 }),
+        ...track,
+        id: NEEDS[i].id,
         spot: new THREE.Vector3(spot[0], spot[1], 0).divideScalar(UNIT),
         joint,
-        speed,
-        offset: joint / speed - enters + CYCLE,
+        angle,
+        // Quick enough off the mark to be at ring speed when the tracks join.
+        train: new Train({ signalAt, speed, accel: Math.max(150, speed ** 2 / (joint - signalAt)) }),
+        signal: makeSignal(track, signalAt, radius + 28),
+        // When this train joins the ring, once the signal box has let it in.
+        joins: null,
       };
     });
     const circle = new THREE.EllipseCurve(0, 0, radius, radius).getPoints(96);
@@ -87,8 +99,58 @@ export function mount(host) {
     );
     ring.uniforms.uBase.value = 0.6;
     glow = makeGlow(radius * 4.4);
-    world.add(glow, ring.mesh, ...lines.map((line) => line.mesh));
+    world.add(glow, ring.mesh, ...lines.map((line) => line.mesh), ...lines.map((line) => line.signal.mesh));
     paint();
+  };
+
+  // With nothing chosen, any train already out may finish its trip.
+  const wanted = (line) => !picked.length || picked.includes(line.id);
+
+  /** True if a train joining at `joins` keeps clear of every train let in before. */
+  const roadIsFree = (line, joins) => {
+    const ring = radius * TURN;
+    return lines.every((other) => {
+      if (other === line || other.joins === null) return true;
+      if (Math.abs(joins - other.joins) > (ring + TAIL + CLEARANCE) / speed) return true;
+      // All trains run round the ring at one speed, so this gap never changes.
+      const lead = (other.angle - line.angle) * radius + (joins - other.joins) * speed;
+      const gap = ((lead % ring) + ring) % ring;
+      return gap > TAIL + CLEARANCE && ring - gap > TAIL + CLEARANCE;
+    });
+  };
+
+  const runSignalBox = (delta) => {
+    clock += delta;
+    demoPause -= delta;
+    lines.forEach((line) => {
+      const { train } = line;
+      if (!train.active) {
+        train.rest -= delta;
+        if (picked.includes(line.id) && train.rest <= 0) train.depart(0, 0);
+        return;
+      }
+      train.step(delta);
+      const cancelled = !wanted(line) && !train.passed && line.uniforms.uRun.value < 0.03;
+      if (cancelled || train.head > line.length + TAIL) {
+        line.joins = null;
+        train.park(between(0.3, 1.8));
+      }
+    });
+    // Nothing chosen yet: random stations show how it works, three at most.
+    const idle = lines.filter((line) => !line.train.active);
+    if (!picked.length && demoPause <= 0 && lines.length - idle.length < 3) {
+      idle[Math.floor(Math.random() * idle.length)].train.depart(0, 0);
+      demoPause = between(0.6, 2.4);
+    }
+    lines
+      .filter((line) => line.train.ready && wanted(line))
+      .sort((a, b) => b.train.waited - a.train.waited)
+      .forEach((line) => {
+        const joins = clock + line.train.timeTo(line.joint);
+        if (!roadIsFree(line, joins)) return;
+        line.joins = joins;
+        line.train.clear();
+      });
   };
 
   const stage = createStage(host, {
@@ -97,22 +159,26 @@ export function mount(host) {
       return pixelFit(width, height);
     },
     onTheme: paint,
-    onFrame: ({ time, still }) => {
+    onFrame: ({ delta, still }) => {
       let arrival = 0;
-      lines.forEach((line, i) => {
-        const clock = time + line.offset;
-        const head = (clock % CYCLE) * line.speed;
-        const chosen = picked.includes(NEEDS[i].id);
-        // With nothing chosen, two stations at a time show how it works.
-        const runs = !still && (picked.length ? chosen : Math.floor(clock / CYCLE) % 3 === i % 3);
-        const { uHead, uRun, uBase } = line.uniforms;
-        uHead.value = head;
-        uRun.value += ((runs ? 1 : 0) - uRun.value) * (still ? 1 : 0.12);
-        uBase.value += ((chosen ? 0.95 : 0.3) - uBase.value) * (still ? 1 : 0.12);
-        if (runs && head > line.joint) {
-          arrival = Math.max(arrival, Math.exp((line.joint - head) / 130));
+      if (!still) runSignalBox(delta);
+      lines.forEach((line) => {
+        const { train, signal, joint } = line;
+        const chosen = picked.includes(line.id);
+        const runs = !still && train.active && (wanted(line) || train.passed);
+        const { uHead, uRun, uBase, uPace } = line.uniforms;
+        const ease = still ? 1 : 0.12;
+        uHead.value = train.head;
+        uPace.value = train.pace / speed;
+        uRun.value += ((runs ? 1 : 0) - uRun.value) * ease;
+        uBase.value += ((chosen ? 0.95 : 0.3) - uBase.value) * ease;
+        // A signal on an unused line is dimmed, but it never goes dark.
+        signal.uShow.value += ((runs || chosen ? 1 : 0.55) - signal.uShow.value) * ease;
+        signal.show(train.aspect, still);
+        if (runs && train.head > joint) {
+          arrival = Math.max(arrival, Math.exp((joint - train.head) / 130));
         }
-        const element = nodes.get(NEEDS[i].id);
+        const element = nodes.get(line.id);
         if (element) stage.place(element, line.spot);
       });
       const { uPower } = glow.material.uniforms;

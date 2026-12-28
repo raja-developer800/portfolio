@@ -1,8 +1,11 @@
 import * as THREE from "three";
 import { createStage, cssColor, makeGlow } from "./stage";
-import { UNIT, bezier, clearGroup, makeTrack, pixelFit } from "./track";
+import { Train, between, makeSignal } from "./signals";
+import { UNIT, bezier, clearGroup, makeTrack, pixelFit, trainLength } from "./track";
 
 const SPEED = 190;
+// The signal stands here, as a share of the line, before the tracks meet.
+const SIGNAL_AT = 0.5;
 
 /** Two strands that wind round each other along a curve. */
 class Strand extends THREE.Curve {
@@ -52,6 +55,8 @@ export function mount(host) {
   const world = new THREE.Group();
   world.scale.setScalar(1 / UNIT);
   let tracks = [];
+  // The last stretch into the station is one block: one train at a time.
+  let block = { train: null, pause: 0 };
   let glow = null;
   let ring = null;
   let built = "";
@@ -59,7 +64,8 @@ export function mount(host) {
   const paint = () => {
     const light = cssColor("--foreground");
     const paper = cssColor("--background");
-    tracks.forEach(({ uniforms }) => {
+    tracks.forEach(({ uniforms, signal }) => {
+      signal.uLight.value.copy(light);
       uniforms.uLight.value.copy(light);
       uniforms.uPaper.value.copy(paper);
     });
@@ -81,7 +87,14 @@ export function mount(host) {
       station,
       spread: Math.min(half, 640) - margin - 14,
     });
-    tracks = lines.map(({ curve, cars }) => makeTrack(curve, { cars, fadeStart: 45 }));
+    block = { train: null, pause: 0 };
+    tracks = lines.map(({ curve, cars }) => {
+      const track = makeTrack(curve, { cars, fadeStart: 45 });
+      const signalAt = track.length * SIGNAL_AT;
+      const train = new Train({ signalAt, speed: SPEED });
+      train.depart(between(-60, signalAt * 0.5));
+      return { ...track, train, tail: trainLength(cars), signal: makeSignal(track, signalAt) };
+    });
     glow = makeGlow(76);
     ring = new THREE.Mesh(
       new THREE.RingGeometry(12, 13.5, 48),
@@ -89,8 +102,33 @@ export function mount(host) {
     );
     glow.position.set(station, bottom, 0);
     ring.position.copy(glow.position);
-    world.add(...tracks.map((track) => track.mesh), glow, ring);
+    world.add(...tracks.map((track) => track.mesh), glow, ring, ...tracks.map((track) => track.signal.mesh));
     paint();
+  };
+
+  const runSignalBox = (delta) => {
+    tracks.forEach(({ train, length, tail }) => {
+      if (!train.active) {
+        train.rest -= delta;
+        if (train.rest <= 0) train.depart(between(-160, -20));
+        return;
+      }
+      train.step(delta);
+      const left = length + tail - train.head;
+      if (block.train === train && left < 60) block = { train: null, pause: between(0.3, 1.6) };
+      if (left < -120) train.park(between(0.2, 2.5));
+    });
+    if (block.train) return;
+    block.pause -= delta;
+    if (block.pause > 0) return;
+    // The train that has waited longest goes first.
+    const [next] = tracks
+      .map((track) => track.train)
+      .filter((train) => train.ready)
+      .sort((a, b) => b.waited - a.waited);
+    if (!next) return;
+    next.clear();
+    block.train = next;
   };
 
   const stage = createStage(host, {
@@ -100,16 +138,15 @@ export function mount(host) {
       return pixelFit(width, height);
     },
     onTheme: paint,
-    onFrame: ({ time, still }) => {
+    onFrame: ({ delta, still }) => {
       let arrival = 0;
-      // Trains take turns, so one is always on its way.
-      const cycle = Math.max(...tracks.map((track) => track.length)) + 260;
-      tracks.forEach((track, i) => {
-        const order = (i * 2) % tracks.length;
-        const head = (time * SPEED + 200 + (order / tracks.length) * cycle) % cycle;
-        track.uniforms.uHead.value = head;
-        track.uniforms.uRun.value = still ? 0 : 1;
-        if (head > track.length) arrival = Math.max(arrival, Math.exp((track.length - head) / 70));
+      if (!still) runSignalBox(delta);
+      tracks.forEach(({ train, uniforms, signal, length }) => {
+        uniforms.uHead.value = train.head;
+        uniforms.uPace.value = train.pace / SPEED;
+        uniforms.uRun.value = still ? 0 : 1;
+        signal.show(train.aspect, still);
+        if (train.head > length) arrival = Math.max(arrival, Math.exp((length - train.head) / 70));
       });
       if (still) arrival = 0;
       glow.material.uniforms.uPower.value = 0.75 + arrival * 0.25;

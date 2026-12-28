@@ -1,11 +1,6 @@
 import SectionHeading from "@/components/SectionHeading";
+import { FACTS } from "@/data/portfolio";
 import WorkSystem from "@/components/three/WorkSystem";
-
-const FACTS = [
-  { term: "Experience", detail: "1+ years, 10+ projects" },
-  { term: "Training", detail: "NxtWave Intensive 3.0, full-stack MERN, 2024 to 2025" },
-  { term: "Education", detail: "Diploma in ECE, Sankar Institute of Polytechnic, Tirunelveli" },
-];
 
 export default function AboutSection() {
   return (

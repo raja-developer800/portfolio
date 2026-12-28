@@ -293,6 +293,30 @@
   }
 }
 
+/* ---------- Resume: the only thing that is printed ---------- */
+.resume-print {
+  display: none;
+}
+@page {
+  size: A4;
+  margin: 10mm;
+}
+@media print {
+  html {
+    background: #fff;
+  }
+  nav,
+  main,
+  footer,
+  .backdrop {
+    display: none !important;
+  }
+  .resume-print {
+    display: block;
+    width: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scene {
     transition: none;

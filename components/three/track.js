@@ -6,6 +6,9 @@ const HALF = 24;
 const CAR = 17;
 const GAP = 4;
 
+/** Length of a train from its nose to the end of its last carriage. */
+export const trainLength = (cars) => cars * (CAR + GAP);
+
 /** Camera settings that make one track unit equal one CSS pixel. */
 export const pixelFit = (width, height) => ({
   halfWidth: width / 2 / UNIT,
@@ -52,6 +55,7 @@ export function makeTrack(curve, { cars = 3, joint = Infinity, fadeStart = 0, fa
       uHead: { value: -1000 },
       uBase: { value: 0.35 },
       uRun: { value: 1 },
+      uPace: { value: 1 },
       uLength: { value: length },
       uJoint: { value: Math.min(joint, 1e5) },
       uFade: { value: new THREE.Vector2(fadeStart, fadeEnd) },
@@ -66,7 +70,7 @@ export function makeTrack(curve, { cars = 3, joint = Infinity, fadeStart = 0, fa
     fragmentShader: `
       uniform vec3 uLight, uPaper;
       uniform vec2 uFade;
-      uniform float uHead, uBase, uRun, uLength, uJoint;
+      uniform float uHead, uBase, uRun, uPace, uLength, uJoint;
       varying vec2 vAt;
       float box(vec2 p, vec2 size, float r) {
         vec2 q = abs(p) - size + r;
@@ -78,7 +82,7 @@ export function makeTrack(curve, { cars = 3, joint = Infinity, fadeStart = 0, fa
         float behind = uHead - s;
 
         // Rails and sleepers, brighter where the train has just passed.
-        float trail = behind > 0.0 ? exp(-behind / 110.0) * uRun : 0.0;
+        float trail = behind > 0.0 ? exp(-behind / 110.0) * uRun * (0.25 + 0.75 * uPace) : 0.0;
         float rails = ink(abs(abs(d) - 4.5) - 0.5);
         float sleepers = ink(abs(mod(s, 10.0) - 5.0) - 0.6) * ink(abs(d) - 6.5) * 0.5;
         float metal = max(rails, sleepers) * min(uBase + trail, 1.0) * step(s, uJoint);
@@ -106,7 +110,7 @@ export function makeTrack(curve, { cars = 3, joint = Infinity, fadeStart = 0, fa
   });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.frustumCulled = false;
-  return { mesh, uniforms: material.uniforms, length };
+  return { mesh, uniforms: material.uniforms, length, curve };
 }
 
 export function clearGroup(group) {
