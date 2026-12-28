@@ -114,9 +114,9 @@ export function makeTrack(curve, { cars = 3, joint = Infinity, fadeStart = 0, fa
 }
 
 export function clearGroup(group) {
-  group.children.forEach((child) => {
-    child.geometry.dispose();
-    child.material.dispose();
+  group.traverse((child) => {
+    child.geometry?.dispose();
+    child.material?.dispose();
   });
   group.clear();
 }

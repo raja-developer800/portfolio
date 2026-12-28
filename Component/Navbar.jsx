@@ -12,7 +12,7 @@ const navLinks = [
   { name: "About", target: "about" },
   { name: "Skills", target: "skills" },
   { name: "Contact", target: "contact" },
-  { name: "Hire me", target: "hire" },
+  { name: "Open to work", target: "hire" },
 ];
 
 const Navbar = () => {

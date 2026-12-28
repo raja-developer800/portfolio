@@ -1,16 +1,28 @@
 "use client";
 
-import { Check, Minus, ScanSearch } from "lucide-react";
+import { useState } from "react";
+import { Check, Copy, Minus, ScanSearch } from "lucide-react";
 import { SAMPLE_JOB } from "@/data/portfolio";
+import { introduction } from "@/lib/introduction";
 import HireCard, { field, outline } from "./HireCard";
 
 export default function JobMatch({ job, onChange, match, className }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(introduction(match));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked: the text can still be opened and selected below.
+    }
+  };
   const total = match.found.length + match.missing.length;
   return (
     <HireCard
       icon={ScanSearch}
-      title="Match your job post"
-      text="Paste the job description. You see which tools I have used, in which project, and which ones I have not listed."
+      title="Am I right for your role?"
+      text="Paste your job description. You see what I have already used and where, and what I would still need to learn."
       className={className}
     >
       <label htmlFor="job-post" className="mt-5 text-sm font-semibold text-foreground">
@@ -43,7 +55,7 @@ export default function JobMatch({ job, onChange, match, className }) {
         {total > 0 && (
           <>
             <p className="text-lg font-semibold text-foreground">
-              {match.found.length} of {total} tools match
+              {match.found.length} of {total} tools I already use
             </p>
             <ul className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
               {match.found.map((tool) => (
@@ -62,11 +74,25 @@ export default function JobMatch({ job, onChange, match, className }) {
                   <Minus size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-muted-foreground" />
                   <div>
                     <p className="font-semibold text-foreground">{name}</p>
-                    <p className="text-sm text-muted-foreground">Not listed here. Please ask me.</p>
+                    <p className="text-sm text-muted-foreground">Not on my list yet</p>
                   </div>
                 </li>
               ))}
             </ul>
+            {match.found.length > 0 && (
+              <details className="mt-6 rounded-2xl border border-border p-4">
+                <summary className="cursor-pointer font-semibold text-foreground">
+                  My application for this role
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed break-words whitespace-pre-line text-foreground">
+                  {introduction(match)}
+                </p>
+                <button type="button" onClick={copy} className={`${outline} mt-4`}>
+                  {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                  {copied ? "Copied" : "Copy the text"}
+                </button>
+              </details>
+            )}
           </>
         )}
       </div>

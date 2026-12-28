@@ -13,6 +13,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import { CONTACT, NEEDS } from "@/data/portfolio";
+import MailForm from "@/components/mail/MailForm";
 import { useScene } from "./useScene";
 
 const loadScene = () => import("./contactScene");
@@ -41,8 +42,7 @@ export default function ContactHub() {
   const subject = chosen.length
     ? `Project: ${chosen.map((need) => need.name).join(", ")}`
     : "Project idea";
-  const body = `${opening}\n\nWho will use it:\nWhat it must do first:\nWhen I need it:\n`;
-  const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const compose = (note) => ({ subject, message: note ? `${opening}\n\n${note}` : opening });
 
   const toggle = (id) =>
     setPicked((current) =>
@@ -96,7 +96,11 @@ export default function ContactHub() {
             {chosen.length > 2 && `${chosen.length} parts, one product`}
           </p>
           <a
-            href={mailto}
+            href="#contact-email"
+            onClick={(event) => {
+              event.preventDefault();
+              document.getElementById("contact-email").focus();
+            }}
             className="pill mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
             Email me <Send size={15} aria-hidden="true" />
@@ -106,6 +110,14 @@ export default function ContactHub() {
 
       <div className="mx-auto max-w-xl px-6 pb-12">
         <p className="min-h-12 text-base leading-relaxed text-foreground">“{opening}”</p>
+        <MailForm
+          inputId="contact-email"
+          noteLabel="More about it (optional)"
+          notePlaceholder="Who will use it, and when you need it"
+          action="Send"
+          compose={compose}
+          className="mt-3 mb-3"
+        />
         <button
           type="button"
           onClick={copy}

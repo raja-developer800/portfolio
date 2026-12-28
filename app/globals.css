@@ -181,6 +181,9 @@
 @keyframes tour-line {
   from { transform: scaleX(0); }
 }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(1.5rem); }
+}
 @keyframes breathe {
   50% { box-shadow: 0 0 34px color-mix(in oklab, var(--foreground) 34%, transparent); }
 }
@@ -189,6 +192,9 @@
   .pill {
     box-shadow: 0 0 18px color-mix(in oklab, var(--foreground) 20%, transparent);
     animation: breathe 3.6s ease-in-out infinite;
+  }
+  .mail-toast {
+    animation: toast-in 0.35s ease-out;
   }
   .tour-line {
     animation: tour-line linear both;
@@ -305,6 +311,7 @@
   html {
     background: #fff;
   }
+  .mail-toast,
   nav,
   main,
   footer,
@@ -322,6 +329,7 @@
     transition: none;
   }
   .pill,
+  .mail-toast,
   .tour-line {
     animation: none;
   }

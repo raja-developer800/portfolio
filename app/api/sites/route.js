@@ -6,9 +6,12 @@ const KEEP_MS = 60_000;
 let latest = null;
 
 async function check({ id, link }, retry = true) {
-  const started = performance.now();
+  const open = () => fetch(link, { cache: "no-store", signal: AbortSignal.timeout(12_000) });
   try {
-    const response = await fetch(link, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    // The first visit opens the connection. The second one is timed.
+    await (await open()).body?.cancel();
+    const started = performance.now();
+    const response = await open();
     const ms = Math.round(performance.now() - started);
     await response.body?.cancel();
     return { id, ok: response.ok, status: response.status, ms };

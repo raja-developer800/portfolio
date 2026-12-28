@@ -34,8 +34,8 @@ export default function SiteCheck({ className }) {
   return (
     <HireCard
       icon={Activity}
-      title="Check my live work"
-      text="My server opens each project now and reports the answer. Results are never more than a minute old."
+      title="My work, running now"
+      text="These projects are live. Press the button and my server opens each one to prove it."
       className={className}
     >
       <ul className="mt-5 divide-y divide-border border-y border-border" aria-live="polite">

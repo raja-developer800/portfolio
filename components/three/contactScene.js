@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { NEEDS } from "@/data/portfolio";
 import { createStage, cssColor, makeGlow, nodesIn } from "./stage";
+import { makeLights } from "./signalModel";
 import { Train, between, makeSignal } from "./signals";
 import { UNIT, bezier, clearGroup, makeTrack, pixelFit, trainLength } from "./track";
 
@@ -68,7 +69,6 @@ export function mount(host) {
       line?.uniforms.uLight.value.copy(light);
       line?.uniforms.uPaper.value.copy(paper);
     });
-    lines.forEach((line) => line.signal.uLight.value.copy(light));
     glow?.material.uniforms.uLight.value.copy(light);
   };
 
@@ -88,7 +88,7 @@ export function mount(host) {
         angle,
         // Quick enough off the mark to be at ring speed when the tracks join.
         train: new Train({ signalAt, speed, accel: Math.max(150, speed ** 2 / (joint - signalAt)) }),
-        signal: makeSignal(track, signalAt, radius + 28),
+        signal: makeSignal(track, signalAt, { clearOf: radius + 8, scale: width < 640 ? 0.72 : 1 }),
         // When this train joins the ring, once the signal box has let it in.
         joins: null,
       };
@@ -159,7 +159,7 @@ export function mount(host) {
       return pixelFit(width, height);
     },
     onTheme: paint,
-    onFrame: ({ delta, still }) => {
+    onFrame: ({ time, delta, still }) => {
       let arrival = 0;
       if (!still) runSignalBox(delta);
       lines.forEach((line) => {
@@ -173,8 +173,8 @@ export function mount(host) {
         uRun.value += ((runs ? 1 : 0) - uRun.value) * ease;
         uBase.value += ((chosen ? 0.95 : 0.3) - uBase.value) * ease;
         // A signal on an unused line is dimmed, but it never goes dark.
-        signal.uShow.value += ((runs || chosen ? 1 : 0.55) - signal.uShow.value) * ease;
-        signal.show(train.aspect, still);
+        signal.show(train.aspect, { still, strength: runs || chosen ? 1 : 0.55 });
+        signal.turn(time);
         if (runs && train.head > joint) {
           arrival = Math.max(arrival, Math.exp((joint - train.head) / 130));
         }
@@ -186,7 +186,7 @@ export function mount(host) {
       glow.scale.setScalar(1 + arrival * 0.12);
     },
   });
-  stage.scene.add(world);
+  stage.scene.add(world, ...makeLights());
   stage.begin();
   return {
     update(next) {

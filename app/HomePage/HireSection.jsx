@@ -5,9 +5,9 @@ export default function HireSection() {
   return (
     <section id="hire" className="overflow-hidden pt-4 pb-20">
       <div className="mx-auto max-w-7xl px-6 lg:px-12">
-        <SectionHeading title="For companies that are hiring">
-          Four tools that save your team time: compare your job post, test my live sites, take my
-          resume and plan the interview.
+        <SectionHeading title="I am looking for my next team">
+          Is your company hiring? See how I fit the role, check that my work is real, read my resume
+          and invite me to an interview.
         </SectionHeading>
         <HireDesk />
       </div>

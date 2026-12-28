@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createStage, cssColor, makeGlow } from "./stage";
+import { makeLights } from "./signalModel";
 import { Train, between, makeSignal } from "./signals";
 import { UNIT, bezier, clearGroup, makeTrack, pixelFit, trainLength } from "./track";
 
@@ -64,8 +65,7 @@ export function mount(host) {
   const paint = () => {
     const light = cssColor("--foreground");
     const paper = cssColor("--background");
-    tracks.forEach(({ uniforms, signal }) => {
-      signal.uLight.value.copy(light);
+    tracks.forEach(({ uniforms }) => {
       uniforms.uLight.value.copy(light);
       uniforms.uPaper.value.copy(paper);
     });
@@ -93,7 +93,7 @@ export function mount(host) {
       const signalAt = track.length * SIGNAL_AT;
       const train = new Train({ signalAt, speed: SPEED });
       train.depart(between(-60, signalAt * 0.5));
-      return { ...track, train, tail: trainLength(cars), signal: makeSignal(track, signalAt) };
+      return { ...track, train, tail: trainLength(cars), signal: makeSignal(track, signalAt, { scale: width < 640 ? 0.8 : 1 }) };
     });
     glow = makeGlow(76);
     ring = new THREE.Mesh(
@@ -138,14 +138,15 @@ export function mount(host) {
       return pixelFit(width, height);
     },
     onTheme: paint,
-    onFrame: ({ delta, still }) => {
+    onFrame: ({ time, delta, still }) => {
       let arrival = 0;
       if (!still) runSignalBox(delta);
       tracks.forEach(({ train, uniforms, signal, length }) => {
         uniforms.uHead.value = train.head;
         uniforms.uPace.value = train.pace / SPEED;
         uniforms.uRun.value = still ? 0 : 1;
-        signal.show(train.aspect, still);
+        signal.show(train.aspect, { still });
+        signal.turn(time);
         if (train.head > length) arrival = Math.max(arrival, Math.exp((length - train.head) / 70));
       });
       if (still) arrival = 0;
@@ -154,7 +155,7 @@ export function mount(host) {
       ring.scale.setScalar(1 + arrival * 0.5);
     },
   });
-  stage.scene.add(world);
+  stage.scene.add(world, ...makeLights());
   stage.begin();
   return { update() {}, dispose: stage.dispose };
 }

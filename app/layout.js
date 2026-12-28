@@ -2,6 +2,7 @@ import { Geist, Geist_Mono, Michroma } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/Component/Navbar";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { MailProvider } from "@/components/mail/MailProvider";
 import Footer from "./HomePage/Footer";
 import Backdrop from "@/components/three/Backdrop";
 
@@ -37,7 +38,7 @@ export default function RootLayout({ children }) {
         <ThemeProvider>
           <Backdrop />
           <Navbar />
-          {children}
+          <MailProvider>{children}</MailProvider>
           <Footer />
         </ThemeProvider>
       </body>

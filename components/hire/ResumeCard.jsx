@@ -8,8 +8,8 @@ export default function ResumeCard({ className }) {
   return (
     <HireCard
       icon={FileText}
-      title="Take my resume"
-      text="One A4 page for your file or your team, always up to date with this website."
+      title="My resume"
+      text="My experience, projects and skills on one A4 page, ready for your HR team."
       className={className}
     >
       <div

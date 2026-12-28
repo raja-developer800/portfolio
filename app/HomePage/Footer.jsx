@@ -18,7 +18,7 @@ const Footer = () => {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
               <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
-                Available for freelance
+                Open to work
               </span>
             </div>
             <p className="text-[10px] font-mono font-medium text-muted-foreground/60 uppercase tracking-[0.1em]">

@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { CalendarPlus, Send, Users } from "lucide-react";
+import { CalendarPlus, Users } from "lucide-react";
 import { CONTACT } from "@/data/portfolio";
 import { MINUTES, TIMES, calendarFile, formatDay, todayInIndia, workingDays } from "@/lib/interview";
 import ChoiceButton from "@/components/ChoiceButton";
-import HireCard, { field, outline, solid } from "./HireCard";
+import MailForm from "@/components/mail/MailForm";
+import HireCard, { field, outline } from "./HireCard";
 
 const FORMATS = ["Video call", "Phone call", "At your office"];
 const never = () => () => {};
@@ -25,17 +26,19 @@ export default function InterviewCard({ match, className }) {
     : "";
   const team = company.trim();
   const tools = match.found.map((tool) => tool.name).join(", ");
-  const body = [
-    `Hi ${CONTACT.name},`,
-    `${team ? `We at ${team}` : "We"} would like to interview you.`,
-    `When: ${when} (${MINUTES} minutes)\nHow: ${format}\nRole:`,
-    tools && `Tools from our job post that you have used: ${tools}`,
-    "Please confirm, or suggest another time.",
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-  const subject = `Interview request${team ? ` from ${team}` : ""}: ${when}`;
-  const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const compose = (note) => ({
+    subject: `Interview invitation${team ? ` from ${team}` : ""}: ${when}`,
+    message: [
+      `Hi ${CONTACT.name},`,
+      `${team ? `We at ${team}` : "We"} would like to interview you.`,
+      `When: ${when} (${MINUTES} minutes)\nHow: ${format}`,
+      tools && `Tools from our job post that you have used: ${tools}`,
+      note,
+      "Please confirm, or suggest another time.",
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
+  });
 
   const saveEvent = () => {
     const file = calendarFile({
@@ -55,8 +58,8 @@ export default function InterviewCard({ match, className }) {
   return (
     <HireCard
       icon={Users}
-      title="Plan an interview"
-      text="Pick a time that suits your team. It opens a ready email to me, and I reply to confirm."
+      title="Invite me to an interview"
+      text="I am ready to meet your team. Pick a time, add your email, and the invitation comes straight to my inbox."
       className={className}
     >
       <fieldset className="mt-5 min-w-0">
@@ -102,14 +105,17 @@ export default function InterviewCard({ match, className }) {
       />
       <div className="mt-auto pt-6">
         <p aria-live="polite" className="min-h-6 text-base font-semibold text-foreground">{when}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <a href={mailto} className={solid}>
-            <Send size={16} aria-hidden="true" /> Email the request
-          </a>
-          <button type="button" onClick={saveEvent} disabled={!day} className={outline}>
-            <CalendarPlus size={16} aria-hidden="true" /> Add to calendar
-          </button>
-        </div>
+        <MailForm
+          inputId="interview-email"
+          noteLabel="Role or note (optional)"
+          notePlaceholder="The role, the round or a meeting link"
+          action="Send invitation"
+          compose={compose}
+          className="mt-4"
+        />
+        <button type="button" onClick={saveEvent} disabled={!day} className={`${outline} mt-3`}>
+          <CalendarPlus size={16} aria-hidden="true" /> Add to my calendar
+        </button>
       </div>
     </HireCard>
   );

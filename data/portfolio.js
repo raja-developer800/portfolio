@@ -1,5 +1,8 @@
-// Screenshots inlined as data URIs (see data/screens.js) because the push route cannot carry binary .webp files.
-import { helpdeskPage, hillsitePage, nextshowPage, nextshowAppPage, streamsidePage } from "./screens.js";
+import { helpdesk as helpdeskPage } from "./screens.js"; // embedded, see data/screens.js
+import { hillsite as hillsitePage } from "./screens.js"; // embedded, see data/screens.js
+import { nextshow as nextshowPage } from "./screens.js"; // embedded, see data/screens.js
+import { nextshow_app as nextshowAppPage } from "./screens.js"; // embedded, see data/screens.js
+import { streamside as streamsidePage } from "./screens.js"; // embedded, see data/screens.js
 
 // Everything the page says about skills, projects and working style lives here.
 // Edit this file and the 3D scenes, the cards and the skill list all follow.
